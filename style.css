@@ -562,3 +562,4 @@ img.is-broken { color: transparent; background: #e4dfd9 url(icon.svg) center / 3
 .product-section + .product-section { margin-top: 2.5rem; }
 .product-section-title { font-size: clamp(1.4rem, 3vw, 1.9rem); margin: 0 0 0.25rem; text-align: left; }
 .product-section .products { margin-top: 1rem; }
+.products.balanced .card { max-width: 22rem; }
