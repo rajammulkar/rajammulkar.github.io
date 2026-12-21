@@ -1,0 +1,275 @@
+// Paste the Apps Script Web app URL here (see apps-script/SETUP.md).
+const API_URL = 'PASTE_WEB_APP_URL_HERE';
+
+const isConfigured = !API_URL.startsWith('PASTE_');
+const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname);
+
+const $ = function (id) { return document.getElementById(id); };
+const statusEl = $('status');
+const scheduleEl = $('schedule');
+const weekLabel = $('week-label');
+const prevBtn = $('prev-week');
+const nextBtn = $('next-week');
+const formSection = $('form-section');
+const form = $('booking-form');
+const messageEl = $('form-message');
+const submitBtn = $('submit');
+const selectedList = $('selected-list');
+const selectedCount = $('selected-count');
+const tray = $('tray');
+const trayText = $('tray-text');
+
+let allClasses = [];
+const selected = new Set();            // class ids; kept when changing weeks
+let weekStart = startOfWeek(new Date());
+const currentWeekStart = new Date(weekStart);
+
+// ---------- helpers ----------
+
+// All visitor and spreadsheet text is inserted with textContent, never innerHTML.
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function parseDay(iso) { return new Date(iso + 'T00:00:00'); }
+
+function toIso(d) {
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return d.getFullYear() + '-' + m + '-' + day;
+}
+
+// Weeks run Monday to Sunday.
+function startOfWeek(d) {
+  const s = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  s.setDate(s.getDate() - ((s.getDay() + 6) % 7));
+  return s;
+}
+
+function addDays(d, n) {
+  const r = new Date(d);
+  r.setDate(r.getDate() + n);
+  return r;
+}
+
+function fmt(d, opts) { return d.toLocaleDateString('en-US', opts); }
+
+function classById(id) { return allClasses.find(function (c) { return c.id === id; }); }
+
+// ---------- schedule ----------
+
+function renderWeek() {
+  const weekEnd = addDays(weekStart, 6);
+  const startIso = toIso(weekStart);
+  const endIso = toIso(weekEnd);
+
+  weekLabel.textContent = fmt(weekStart, { month: 'long', day: 'numeric' }) + ' to ' +
+    fmt(weekEnd, { month: 'long', day: 'numeric', year: 'numeric' });
+
+  const lastClass = allClasses.length ? parseDay(allClasses[allClasses.length - 1].date) : weekStart;
+  prevBtn.disabled = weekStart <= currentWeekStart;
+  nextBtn.disabled = startOfWeek(lastClass) <= weekStart;
+
+  const weekClasses = allClasses.filter(function (c) { return c.date >= startIso && c.date <= endIso; });
+  scheduleEl.replaceChildren();
+
+  if (!weekClasses.length) {
+    statusEl.textContent = allClasses.length
+      ? 'No classes this week. Use the arrows to see other weeks.'
+      : 'No classes are scheduled right now. Please check back soon.';
+    return;
+  }
+  statusEl.textContent = '';
+
+  const byDay = {};
+  weekClasses.forEach(function (c) { (byDay[c.date] = byDay[c.date] || []).push(c); });
+
+  Object.keys(byDay).sort().forEach(function (day) {
+    const group = el('div', 'day');
+    group.appendChild(el('h3', 'day-title', fmt(parseDay(day), { weekday: 'long', month: 'long', day: 'numeric' })));
+
+    byDay[day].forEach(function (c) {
+      const full = c.spotsLeft === 0;
+      const row = el('label', 'class-row' + (full ? ' is-full' : ''));
+
+      const box = el('input');
+      box.type = 'checkbox';
+      box.checked = selected.has(c.id);
+      box.disabled = full;
+      box.addEventListener('change', function () {
+        if (box.checked) selected.add(c.id); else selected.delete(c.id);
+        row.classList.toggle('is-selected', box.checked);
+        updateSelection();
+      });
+      row.classList.toggle('is-selected', box.checked);
+      row.appendChild(box);
+
+      const info = el('span', 'class-info');
+      info.appendChild(el('span', 'class-name', c.name));
+      info.appendChild(el('span', 'class-time', c.time + (c.duration ? ' \u00B7 ' + c.duration : '')));
+      const meta = [c.location, c.price].filter(Boolean).join(' \u00B7 ');
+      if (meta) info.appendChild(el('span', 'class-meta', meta));
+      if (c.description) info.appendChild(el('span', 'class-meta', c.description));
+      row.appendChild(info);
+
+      let spotsText = 'Spots available';
+      if (c.spotsLeft !== null) spotsText = full ? 'Full' : c.spotsLeft + ' left';
+      row.appendChild(el('span', 'class-spots' + (full || (c.spotsLeft !== null && c.spotsLeft <= 3) ? ' low' : ''), spotsText));
+
+      group.appendChild(row);
+    });
+    scheduleEl.appendChild(group);
+  });
+}
+
+// ---------- selection and form ----------
+
+function updateSelection() {
+  // Drop any selected class that is no longer in the schedule.
+  Array.from(selected).forEach(function (id) { if (!classById(id)) selected.delete(id); });
+
+  const chosen = allClasses.filter(function (c) { return selected.has(c.id); });
+  selectedList.replaceChildren();
+
+  chosen.forEach(function (c) {
+    const li = el('li', '');
+    li.appendChild(el('span', '', c.name + ', ' + fmt(parseDay(c.date), { weekday: 'short', month: 'short', day: 'numeric' }) + ' at ' + c.time));
+    const remove = el('button', 'link-btn', 'Remove');
+    remove.type = 'button';
+    remove.addEventListener('click', function () {
+      selected.delete(c.id);
+      renderWeek();
+      updateSelection();
+    });
+    li.appendChild(remove);
+    selectedList.appendChild(li);
+  });
+
+  const n = chosen.length;
+  const label = n + ' class' + (n === 1 ? '' : 'es') + ' selected';
+  selectedCount.textContent = label;
+  trayText.textContent = label;
+  formSection.hidden = n === 0;
+  tray.hidden = n === 0;
+}
+
+$('tray-go').addEventListener('click', function () {
+  formSection.scrollIntoView({ behavior: 'smooth' });
+  $('name').focus({ preventScroll: true });
+});
+
+prevBtn.addEventListener('click', function () { weekStart = addDays(weekStart, -7); renderWeek(); });
+nextBtn.addEventListener('click', function () { weekStart = addDays(weekStart, 7); renderWeek(); });
+
+// ---------- loading ----------
+
+// Sample classes so the page can be previewed on this computer before the backend exists.
+function demoClasses() {
+  const mon = startOfWeek(new Date());
+  const mk = function (offset, time, name, dur, spots) {
+    return { id: 'demo' + offset + time + name, name: name, date: toIso(addDays(mon, offset)), time: time, duration: dur,
+      location: 'TK', price: 'TK', description: 'Sample class for previewing the page.', spotsLeft: spots };
+  };
+  return [
+    mk(0, '6:00 PM', 'Iyengar Yoga: Foundations', '75 min', 8),
+    mk(2, '7:30 AM', 'Pranayama and Meditation', '45 min', 5),
+    mk(2, '6:00 PM', 'Iyengar Yoga: Foundations', '75 min', 0),
+    mk(4, '7:30 PM', 'Sound Healing Journey', '60 min', 2),
+    mk(5, '9:00 AM', 'Reiki Circle', '60 min', null),
+    mk(8, '6:00 PM', 'Iyengar Yoga: Foundations', '75 min', 8)
+  ];
+}
+
+function show(classes) {
+  allClasses = classes;
+  // Open on the first week that has classes if the current week is empty.
+  const hasThisWeek = classes.some(function (c) { return c.date >= toIso(weekStart) && c.date <= toIso(addDays(weekStart, 6)); });
+  if (!hasThisWeek && classes.length) weekStart = startOfWeek(parseDay(classes[0].date));
+  renderWeek();
+  updateSelection();
+}
+
+async function loadClasses() {
+  if (!isConfigured) {
+    if (isLocal) {
+      show(demoClasses());
+      statusEl.textContent = 'Preview mode: these are sample classes.';
+    } else {
+      statusEl.textContent = 'Online booking opens soon. Please check back.';
+      prevBtn.disabled = true;
+      nextBtn.disabled = true;
+    }
+    return;
+  }
+  try {
+    const res = await fetch(API_URL);
+    const data = await res.json();
+    if (!data.ok) throw new Error('bad response');
+    show(data.classes);
+  } catch (err) {
+    statusEl.textContent = 'We could not load the classes. Please refresh the page or try again later.';
+  }
+}
+
+// ---------- submit ----------
+
+form.addEventListener('submit', async function (e) {
+  e.preventDefault();
+  messageEl.className = 'form-message';
+
+  const payload = {
+    classIds: Array.from(selected),
+    name: form.name.value.trim(),
+    email: form.email.value.trim(),
+    spots: form.spots.value,
+    notes: form.notes.value.trim(),
+    website: form.website.value
+  };
+
+  if (!payload.classIds.length) {
+    messageEl.textContent = 'Please choose at least one class.';
+    messageEl.classList.add('error');
+    return;
+  }
+  if (!payload.name || !payload.email || !form.email.checkValidity()) {
+    messageEl.textContent = 'Please enter your name and a valid email address.';
+    messageEl.classList.add('error');
+    return;
+  }
+  if (!isConfigured) {
+    messageEl.textContent = 'Preview mode: nothing was sent.';
+    return;
+  }
+
+  submitBtn.disabled = true;
+  messageEl.textContent = 'Sending...';
+  try {
+    // text/plain avoids a browser preflight request, which Apps Script does not answer.
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || 'failed');
+    form.reset();
+    selected.clear();
+    const done = $('done');
+    done.textContent = 'Thank you. Your booking request is in, and Rajam will confirm by email.';
+    done.hidden = false;
+    done.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    loadClasses();
+  } catch (err) {
+    messageEl.textContent = (err && err.message && err.message !== 'failed' && err.message !== 'Failed to fetch')
+      ? err.message
+      : 'We could not send your request. Please try again.';
+    messageEl.classList.add('error');
+  } finally {
+    submitBtn.disabled = false;
+  }
+});
+
+loadClasses();

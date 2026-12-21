@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Book a Class | Rajam Mulkar</title>
+  <meta name="description" content="Book Iyengar yoga, sound healing, reiki, or pranayama classes with Rajam Mulkar.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="nav">
+    <a class="brand" href="index.html"><img src="icon.svg" alt="" width="44" height="44">Rajam Mulkar</a>
+    <nav>
+      <a href="index.html#practice">Practice</a>
+      <a href="index.html#podcast">Podcast</a>
+      <a href="index.html#kombucha">Kombucha</a>
+      <a href="index.html#garfield">Garfield</a>
+      <a href="book.html" aria-current="page">Book</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero compact">
+      <h1>Book a Class</h1>
+      <p class="lead">Pick one or more classes for the week, then add your details. Rajam will confirm by email.</p>
+    </section>
+
+    <section class="section">
+      <div class="week-nav">
+        <button type="button" class="btn" id="prev-week" aria-label="Previous week">&larr; Previous</button>
+        <h2 id="week-label">This week</h2>
+        <button type="button" class="btn" id="next-week" aria-label="Next week">Next &rarr;</button>
+      </div>
+      <p id="done" class="done" role="status" hidden></p>
+      <p id="status" class="status" aria-live="polite">Loading classes...</p>
+      <div id="schedule" class="schedule"></div>
+    </section>
+
+    <section id="form-section" class="section alt" hidden>
+      <div class="form-wrap">
+        <h2>Your Booking</h2>
+        <p class="status" id="selected-count"></p>
+        <ul id="selected-list" class="selected-list"></ul>
+        <form id="booking-form" novalidate>
+          <label>Your name
+            <input type="text" id="name" name="name" maxlength="100" autocomplete="name" required>
+          </label>
+          <label>Email
+            <input type="email" id="email" name="email" maxlength="150" autocomplete="email" required>
+          </label>
+          <label>Number of people (per class)
+            <select id="spots" name="spots" required>
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+            </select>
+          </label>
+          <label>Notes (injuries, questions, experience level)
+            <textarea id="notes" name="notes" rows="3" maxlength="500"></textarea>
+          </label>
+          <!-- Honeypot: hidden from people, filled in by bots. -->
+          <div class="hp" aria-hidden="true">
+            <label>Website <input type="text" id="website" name="website" tabindex="-1" autocomplete="off"></label>
+          </div>
+          <button class="btn primary" type="submit" id="submit">Request booking</button>
+          <p id="form-message" class="form-message" role="status"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <div id="tray" class="tray" hidden>
+    <span id="tray-text"></span>
+    <button type="button" class="btn primary" id="tray-go">Continue</button>
+  </div>
+
+  <footer>
+    <p>&copy; 2026 Rajam Mulkar</p>
+  </footer>
+
+  <script src="book.js"></script>
+</body>
+</html>

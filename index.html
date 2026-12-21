@@ -3,13 +3,134 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Raja Mulkar</title>
+  <title>Rajam Mulkar | Iyengar Yoga, Sound Healing, Reiki and Pranayama</title>
+  <meta name="description" content="Rajam Mulkar teaches Iyengar yoga, sound healing, reiki, and pranayama. Listen to her sound healing podcast and try Fizzy Karma Kombucha.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main>
-    <h1>Raja Mulkar</h1>
-    <p>Welcome. This site is under construction.</p>
+
+  <header class="nav">
+    <a class="brand" href="#top"><img src="icon.svg" alt="" width="44" height="44">Rajam Mulkar</a>
+    <nav>
+      <a href="#practice">Practice</a>
+      <a href="#podcast">Podcast</a>
+      <a href="#kombucha">Kombucha</a>
+      <a href="#garfield">Garfield</a>
+      <a href="#connect">Connect</a>
+      <a href="book.html">Book</a>
+    </nav>
+  </header>
+
+  <main id="top">
+
+    <a class="book-banner" href="book.html">
+      <span class="book-banner-text">
+        <span class="book-banner-title">Book a Class</span>
+        <span class="book-banner-sub">See this week's schedule and reserve your spot in one or more classes.</span>
+      </span>
+      <span class="book-banner-arrow" aria-hidden="true">&rarr;</span>
+    </a>
+
+    <section class="hero">
+      <!-- TODO: add Rajam's photo: save it as rajam.jpg in this folder, then replace this div with
+           <img class="portrait" src="rajam.jpg" alt="Rajam Mulkar"> -->
+      <div class="portrait" role="img" aria-label="Photo of Rajam coming soon">Photo of Rajam coming soon</div>
+      <p class="eyebrow">Yoga &middot; Sound &middot; Breath</p>
+      <h1>Find your breath.<br>Find your balance.</h1>
+      <p class="lead">I am Rajam Mulkar, a yogi who teaches Iyengar yoga, sound healing, reiki, and pranayama.</p>
+      <div class="cta">
+        <a class="btn" href="#practice">Explore my practice</a>
+        <a class="btn" href="#podcast">Listen to the podcast</a>
+      </div>
+    </section>
+
+    <section id="practice" class="section">
+      <h2>My Practice</h2>
+      <div class="grid four">
+        <article class="card">
+          <h3>Iyengar Yoga</h3>
+          <p>Precise, mindful alignment in every pose, with props and careful attention to build strength, flexibility, and steadiness.</p>
+        </article>
+        <article class="card">
+          <h3>Sound Healing</h3>
+          <p>Deep rest through sound and vibration. Let the body soften and the mind settle.</p>
+        </article>
+        <article class="card">
+          <h3>Reiki</h3>
+          <p>Gentle, hands-on energy work to support relaxation and a sense of calm.</p>
+        </article>
+        <article class="card">
+          <h3>Pranayama</h3>
+          <p>Breathing practices that steady the mind, build energy, and bring focus.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="podcast" class="section alt">
+      <div class="split">
+        <div>
+          <h2>The Sound Healing Podcast</h2>
+          <p>Conversations and guided listening on the practice and science of sound healing. Press play, take a breath, and listen.</p>
+          <!-- TODO: replace # with the podcast link (Spotify, Apple Podcasts, or website) -->
+          <a class="btn primary" href="#" target="_blank" rel="noopener">Listen now</a>
+          <!-- TODO: replace # with the YouTube channel link -->
+          <a class="btn" href="#" target="_blank" rel="noopener">Watch on YouTube</a>
+        </div>
+        <div class="art" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+    </section>
+
+    <section id="kombucha" class="section">
+      <div class="split reverse">
+        <div class="badge" aria-hidden="true">Fizzy<br>Karma</div>
+        <div>
+          <h2>Fizzy Karma Kombucha</h2>
+          <p>Small batch kombucha, made with care and a little good karma. Taste it for yourself.</p>
+          <a class="btn primary" href="https://www.fizzykarmakombucha.com/" target="_blank" rel="noopener">Shop kombucha</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="garfield" class="section alt">
+      <div class="split">
+        <div>
+          <h2>Meet Garfield</h2>
+          <p>Garfield is the cat who runs the house, and he is learning new tricks every week. Follow his progress on his own Instagram account.</p>
+          <!-- TODO: replace # with Garfield's Instagram link -->
+          <a class="btn primary" href="#" target="_blank" rel="noopener">Follow Garfield</a>
+        </div>
+        <!-- TODO: add a photo of Garfield: save it as garfield.jpg in this folder, then replace this div with
+             <img src="garfield.jpg" alt="Garfield the cat"> -->
+        <div class="photo" role="img" aria-label="Photo of Garfield coming soon">Photo of Garfield coming soon</div>
+      </div>
+    </section>
+
+    <section id="connect" class="section center">
+      <h2>Connect</h2>
+      <p>To book a class or session, or just to say hello, find me online.</p>
+      <div class="cta">
+        <!-- TODO: replace # with Rajam's Instagram link -->
+        <a class="btn" href="#" target="_blank" rel="noopener">Instagram</a>
+        <!-- TODO: replace # with the YouTube channel link -->
+        <a class="btn" href="#" target="_blank" rel="noopener">YouTube</a>
+        <!-- TODO: replace # with the podcast link -->
+        <a class="btn" href="#" target="_blank" rel="noopener">Podcast</a>
+        <a class="btn" href="https://www.fizzykarmakombucha.com/" target="_blank" rel="noopener">Kombucha</a>
+      </div>
+      <!-- TODO: add a contact email: <a class="btn primary" href="mailto:name@example.com">Email me</a> -->
+    </section>
+
   </main>
+
+  <footer>
+    <p>&copy; 2026 Rajam Mulkar</p>
+  </footer>
+
 </body>
 </html>
