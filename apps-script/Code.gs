@@ -44,10 +44,32 @@ function ss_() {
 }
 
 // GET: site content, class types, and upcoming classes (public fields only).
-function doGet() {
+// Each page asks only for what it shows: ?part=content (homepage, gallery), ?part=classes (booking),
+// ?part=products (products). With no part, everything is returned. Answers are kept for
+// CACHE_SECONDS, and cleared as soon as a booking or order changes spots or stock.
+function doGet(e) {
   try {
-    const content = getContent_();
-    return json_({ ok: true, site: content.site, practices: content.practices, gallery: content.gallery, classes: getClasses_(), products: getProducts_() });
+    const asked = e && e.parameter && e.parameter.part;
+    const part = ['content', 'classes', 'products'].indexOf(asked) >= 0 ? asked : 'all';
+    const key = 'resp-' + part;
+    const cache = CacheService.getScriptCache();
+
+    const hit = cache.get(key);
+    if (hit) return ContentService.createTextOutput(hit).setMimeType(ContentService.MimeType.JSON);
+
+    const out = { ok: true };
+    if (part === 'content' || part === 'all') {
+      const content = getContent_();
+      out.site = content.site;
+      out.practices = content.practices;
+      out.gallery = content.gallery;
+    }
+    if (part === 'classes' || part === 'all') out.classes = getClasses_();
+    if (part === 'products' || part === 'all') out.products = getProducts_();
+
+    const text = JSON.stringify(out);
+    try { cache.put(key, text, CACHE_SECONDS); } catch (err) { /* too large to cache: serve it anyway */ }
+    return ContentService.createTextOutput(text).setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
     // The real error goes to the private Executions log, never to the website.
     console.error(String(err && err.stack || err));
@@ -143,6 +165,7 @@ function doPost(e) {
       ].concat(chosen.map(classDetails_)).join('\n')
     });
 
+    clearResponseCache_();
     return json_({ ok: true });
   } catch (err) {
     return json_({ ok: false, error: 'Something went wrong. Please try again.' });
@@ -531,10 +554,16 @@ function handleOrder_(data) {
     })).join('\n')
   });
 
+  clearResponseCache_();
   return json_({ ok: true, ref: ref });
 }
 
 // ---------- helpers ----------
+
+// Spots and stock changed, so the next page load must read the sheet again.
+function clearResponseCache_() {
+  CacheService.getScriptCache().removeAll(['resp-all', 'resp-classes', 'resp-products']);
+}
 
 function json_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);

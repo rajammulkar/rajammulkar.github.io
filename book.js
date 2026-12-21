@@ -269,7 +269,7 @@ async function loadClasses() {
     return;
   }
   try {
-    const res = await fetch(API_URL);
+    const res = await fetch(API_URL + '?part=classes');
     const data = await res.json();
     if (!data.ok) throw new Error('bad response');
     show(data.classes);

@@ -59,7 +59,7 @@
     if (e.key === 'ArrowRight') show(current + 1);
   });
 
-  fetch(API_URL)
+  fetch(API_URL + '?part=content')
     .then(function (res) { return res.json(); })
     .then(function (data) { if (data.ok && data.gallery) render(data.gallery); })
     .catch(function () { /* keep the placeholders */ });

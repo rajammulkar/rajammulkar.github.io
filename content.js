@@ -153,7 +153,7 @@
     if (saved && saved.data) { apply(saved.data); doneLoading(); }
   } catch (err) { /* ignore a bad cache */ }
 
-  fetch(API_URL)
+  fetch(API_URL + '?part=content')
     .then(function (res) { return res.json(); })
     .then(function (data) {
       if (!data.ok) return;

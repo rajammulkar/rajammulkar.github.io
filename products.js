@@ -172,11 +172,15 @@ async function load() {
   }
   if (!isConfigured) { render(); return; }
   try {
-    const res = await fetch(API_URL);
-    const data = await res.json();
+    // Products and the shop settings (such as the WhatsApp number) come from two light requests, in parallel.
+    const answers = await Promise.all([
+      fetch(API_URL + '?part=products').then(function (r) { return r.json(); }),
+      fetch(API_URL + '?part=content').then(function (r) { return r.json(); }).catch(function () { return {}; })
+    ]);
+    const data = answers[0];
     if (!data.ok) throw new Error('bad response');
     products = data.products || [];
-    whatsapp = (data.site && data.site.whatsapp_number) || '';
+    whatsapp = (answers[1].site && answers[1].site.whatsapp_number) || '';
     render();
   } catch (err) {
     statusEl.textContent = 'We could not load the products. Please refresh the page or try again later.';
