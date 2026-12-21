@@ -1,6 +1,6 @@
 # Content and booking backend setup
 
-The website never connects to Rajam's sheet. A small script that lives inside the sheet returns only public content. Rajam edits the sheet; the site updates within about 5 minutes. Only code changes need a redeploy.
+The website never connects to Rajam's sheet. A small script that lives inside the sheet returns only public content. Rajam edits the sheet; the site updates within about 1 to 2 minutes. Only code changes need a redeploy.
 
 The script can touch only this one sheet. It cannot read Drive or any other file, and Google's permission screen will say so.
 
@@ -32,7 +32,7 @@ The script can touch only this one sheet. It cannot read Drive or any other file
 
 ## Good to know
 
-- Edits to the sheet appear on the site within about 5 minutes (the script caches content for 5 minutes, and browsers keep a 5 minute copy).
+- Edits to the sheet appear on the site within about 1 to 2 minutes (the script and each browser tab keep a copy for 1 minute).
 - A link in the sheet must start with `https://` or it is ignored. A link that is blank stays hidden on the site.
 - After changing `Code.gs`, choose **Deploy > Manage deployments > Edit > New version**. The URL stays the same.
 - Visitors do not get a confirmation email. That would let strangers use the form to send email to any address.

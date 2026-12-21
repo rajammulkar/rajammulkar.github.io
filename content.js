@@ -5,7 +5,7 @@
   if (!API_URL || API_URL.startsWith('PASTE_')) return;
 
   const CACHE_KEY = 'site-content-v2';
-  const CACHE_MS = 5 * 60 * 1000;
+  const CACHE_MS = 60 * 1000;
 
   // Sheet text is inserted with textContent only, never innerHTML.
   function setText(key, value) {

@@ -21,7 +21,7 @@ const BOOKINGS_SHEET = 'Bookings';
 
 const MAX_SPOTS_PER_BOOKING = 4;
 const MAX_CLASSES_PER_BOOKING = 10;
-const CACHE_SECONDS = 300;
+const CACHE_SECONDS = 60;
 const EMAIL_RE = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 const PHONE_RE = /^[0-9+()\-.\s]{7,30}$/;
 
