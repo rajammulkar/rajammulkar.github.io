@@ -65,7 +65,10 @@
 
   function renderPractices(list) {
     const grid = document.getElementById('practice-grid');
-    if (!grid || !list || !list.length) return;
+    // No Practices tab at all: keep the built-in cards. A tab with nothing set to show hides the section.
+    if (!grid || !Array.isArray(list)) return;
+    const section = document.getElementById('practice');
+    if (section) section.hidden = list.length === 0;
     grid.replaceChildren();
     list.forEach(function (p) {
       const card = document.createElement('article');

@@ -8,7 +8,7 @@ The script can touch only this one sheet. It cannot read Drive or any other file
 
 1. **The sheet** has these tabs, with these exact header rows (row 1):
    - `Site`: `Setting | Value`, one row per setting: headline, eyebrow, intro, banner_title, banner_subtitle, rajam_photo, podcast_text, podcast_url, youtube_url, instagram_url, kombucha_text, kombucha_url, kombucha_photo, kombucha_photo_2, kombucha_photo_3, kombucha_photo_4, garfield_text, garfield_photo, garfield_instagram_url, contact_email, notification_email, whatsapp_number
-   - `Practices`: `Title | Description | Order | Show | Photo` (Show: yes or no; Photo is optional, a Drive share link)
+   - `Practices`: `Title | Description | Order | Show | Photo` (Show: yes or no, where blank counts as yes and no, n, or false hides the row; Photo is optional, a Drive share link)
    - `Gallery`: `Photo | Caption | Order | Show` (Photo is a Drive share link; Caption is optional)
    - `Products`: `Product | Description | Price | Stock | Order | Show | Photo` (Stock is the number available right now; blank means sold out)
    - `Orders`: `Timestamp | OrderRef | Product | Qty | Name | Email | Phone | Notes | Status` (leave empty)

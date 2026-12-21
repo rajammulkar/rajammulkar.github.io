@@ -196,7 +196,7 @@ function readSettings_() {
 // Practices tab: Title | Description | Order | Show
 function readPractices_() {
   const sheet = ss_().getSheetByName(PRACTICES_SHEET);
-  if (!sheet) return [];
+  if (!sheet) return null;
   const rows = sheet.getDataRange().getValues();
   if (rows.length < 2) return [];
 
@@ -207,7 +207,7 @@ function readPractices_() {
   rows.slice(1).forEach(function (r, i) {
     const title = String(r[col('title')] || '').trim();
     if (!title) return;
-    if (String(r[col('show')] || '').trim().toLowerCase() === 'no') return;
+    if (isHidden_(r[col('show')])) return;
     const order = parseFloat(r[col('order')]);
     items.push({
       title: title,
@@ -232,7 +232,7 @@ function readGallery_() {
 
   const items = [];
   rows.slice(1).forEach(function (r, i) {
-    if (String(r[col('show')] || '').trim().toLowerCase() === 'no') return;
+    if (isHidden_(r[col('show')])) return;
     const thumb = photoUrl_(r[col('photo')], 600);
     const url = photoUrl_(r[col('photo')], 1600);
     if (!url) return;
@@ -261,6 +261,12 @@ function photoUrl_(value, width) {
 function notificationEmail_() {
   const configured = readSettings_().notification_email;
   return EMAIL_RE.test(configured || '') ? configured : '';
+}
+
+// The Show column hides a row for no, n, false, 0, hide, hidden, or off (any capitalization).
+// A blank cell counts as yes. A checkbox that is unchecked reads as FALSE, so it hides the row too.
+function isHidden_(value) {
+  return ['no', 'n', 'false', '0', 'hide', 'hidden', 'off'].indexOf(String(value === undefined ? '' : value).trim().toLowerCase()) >= 0;
 }
 
 function isHttps_(url) {
@@ -353,7 +359,7 @@ function readProducts_() {
   rows.slice(1).forEach(function (r, i) {
     const name = String(r[col('product')] || '').trim();
     if (!name) return;
-    if (String(r[col('show')] || '').trim().toLowerCase() === 'no') return;
+    if (isHidden_(r[col('show')])) return;
     const stock = parseInt(r[col('stock')], 10);
     const order = parseFloat(r[col('order')]);
     items.push({
