@@ -266,6 +266,7 @@ footer p { margin: 0; }
 .event-body { padding: 1rem 1.1rem 1.2rem; display: flex; flex-direction: column; gap: 0.35rem; flex: 1; align-items: flex-start; }
 .event-body h3 { margin: 0; font-size: 1.2rem; }
 .event-body p { margin: 0; }
+.event-desc { white-space: pre-line; }
 .event-when { color: var(--red); font-weight: 600; }
 .event-where, .event-price { color: #555; font-size: 0.95rem; }
 .event-price { font-weight: 600; color: #111; }

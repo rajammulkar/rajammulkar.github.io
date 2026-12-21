@@ -246,7 +246,7 @@ function readPractices_() {
     items.push({
       title: title,
       description: String(r[col('description')] || '').trim(),
-      photo: col('photo') >= 0 ? photoUrl_(r[col('photo')], 800) : '',
+      photo: photoUrl_(r[[col('photo'), col('image'), col('picture')].filter(function (i) { return i >= 0; })[0]], 800),
       order: isNaN(order) ? 1000 + i : order
     });
   });
@@ -396,7 +396,7 @@ function getEvents_() {
       title: title,
       date: date,
       endDate: endDate,
-      time: timeRaw instanceof Date ? Utilities.formatDate(timeRaw, tz, 'h:mm a') : String(timeRaw || '').trim().slice(0, 60),
+      time: timeRaw instanceof Date ? Utilities.formatDate(timeRaw, tz, 'h:mm a') : String(timeRaw || '').replace(/;/g, '\n').split(/\r?\n/).map(function (t) { return t.trim(); }).filter(Boolean).join('\n').slice(0, 300),
       location: text(r, 'location', 150),
       price: text(r, 'price', 60),
       description: text(r, 'description', 600),

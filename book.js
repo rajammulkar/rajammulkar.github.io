@@ -277,7 +277,8 @@ function renderEvents(events) {
     }
     const body = el('div', 'event-body');
     body.appendChild(el('h3', '', ev.title));
-    body.appendChild(el('p', 'event-when', eventDates(ev) + (ev.time ? ' \u00b7 ' + ev.time : '')));
+    body.appendChild(el('p', 'event-when', eventDates(ev)));
+    String(ev.time || '').split('\n').filter(Boolean).forEach(function (t) { body.appendChild(el('p', 'event-when event-time', t)); });
     if (ev.location) body.appendChild(el('p', 'event-where', ev.location));
     if (ev.description) body.appendChild(el('p', 'event-desc', ev.description));
     if (ev.price) body.appendChild(el('p', 'event-price', ev.price));
