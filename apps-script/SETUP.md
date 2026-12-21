@@ -7,7 +7,7 @@ The script can touch only this one sheet. It cannot read Drive or any other file
 ## Part A: Rajam (about 10 minutes)
 
 1. **The sheet** has these tabs, with these exact header rows (row 1):
-   - `Site`: `Setting | Value`, one row per setting: headline, eyebrow, intro, banner_title, banner_subtitle, rajam_photo, podcast_text, podcast_url, youtube_url, instagram_url, kombucha_text, kombucha_url, fizzy_karma_logo, garfield_text, garfield_photo, garfield_instagram_url, contact_email, notification_email, whatsapp_number, whatsapp_group_url, whatsapp_community_url
+   - `Site`: `Setting | Value`, one row per setting: headline, eyebrow, intro, banner_title, banner_subtitle, rajam_photo, podcast_text, podcast_url, youtube_url, instagram_url, kombucha_text, kombucha_url, fizzy_karma_logo, garfield_text, garfield_photo, garfield_instagram_url, contact_email, notification_email, whatsapp_number, whatsapp_group_url, whatsapp_community_url, show_products
    - `Practices`: `Title | Description | Order | Show | Photo` (Show: yes or no, where blank counts as yes and no, n, or false hides the row; Photo is optional, a Drive share link)
    - `Gallery`: `Photo | Caption | Order | Show` (Photo is a Drive share link; Caption is optional)
    - `Products`: `Product | Section | Size | Description | Price | Stock | Order | Show | Photo` (Stock is the number available right now; blank means sold out). For several bottle sizes, add one row per size with the same Product name and a Size such as `330 ml`. The site shows one card with a size dropdown, and each size has its own price and stock. `Size` can be left blank for a single-size product. `Section` is optional: rows with the same Section (for example `Kombucha` or `Wellness`) appear together under that heading, in the order the sections first appear in the tab. Rows with a blank Section appear without a heading.
@@ -18,7 +18,8 @@ The script can touch only this one sheet. It cannot read Drive or any other file
 3. **Photos.** Upload each photo to Drive, open its **Share** menu, set general access to "Anyone with the link can view", and copy the link. Paste that link into `rajam_photo`, `garfield_photo`, `fizzy_karma_logo`, the `Photo` column of `Practices`, or the `Photo` column of `Gallery`. The script never reads Drive; it only builds a picture link from the file ID in the link.
 4. **`whatsapp_number`** is Rajam's WhatsApp number with the country code and digits only, for example `14155551234`. After a product order, customers see a button that opens WhatsApp with their order typed in. Leave it blank to hide the button.
 5. **`whatsapp_group_url`** and **`whatsapp_community_url`** are WhatsApp invite links (they start with `https://chat.whatsapp.com/`). They appear as the "Join WhatsApp Group" and "Sound Medicine WhatsApp Community" buttons in the Connect section. A blank row hides its button. Only WhatsApp links are accepted.
-6. **`notification_email`** is where booking emails go. If it is blank, bookings are still saved to the `Bookings` tab, but no email is sent.
+6. **`show_products`** turns the Products page on or off. Set it to `no` to hide the Products menu link, the Shop products button, and ordering (the page then says products are not available). Blank or `yes` shows them.
+7. **`notification_email`** is where booking emails go. If it is blank, bookings are still saved to the `Bookings` tab, but no email is sent.
 
 ## Part B: whoever deploys (one time)
 
@@ -39,6 +40,20 @@ The **Events** tab feeds the "Special Events" section above the weekly classes. 
 - **Time** is free text, such as `7:00 PM` or `9 AM to 5 PM`. For several times or time zones, put each on its own line in the cell (Cmd+Enter in Google Sheets, or separate them with `;`), for example `4 pm - 6 pm PST` then `7 pm - 9 pm EST`. Each shows on its own line. **Price** is free text, such as `$30`.
 - **Photo** is a Drive share link ("Anyone with the link can view"), or any `https://` link straight to a picture. **Link** is an optional `https://` page; it shows a "Learn more" button.
 - **Show** set to `no` hides a row. Past events disappear on their own. If nothing is upcoming, the section is hidden. The site shows up to 12 events, soonest first.
+
+## Class passes (private tracker, Rajam approves each email)
+
+The `Passes` tab tracks each customer's pass. It is never shown on the website.
+
+Row 1 headers: `Name | Email | Start Date | Classes | Send Renewal | Used | Left | Weeks Under 2 | Expires | Status | Renewal Sent`
+
+- **Rajam fills in** `Name`, `Email` (the same email the customer books with), `Start Date` (such as `2027-01-04`), and `Classes` (blank means 8). One row per pass. Make the `Send Renewal` column checkboxes (select it, then Insert > Checkbox).
+- A pass **expires 30 days after the start date**. A pass starting January 4, 2027 expires February 3, 2027. Using up the classes early does not end the pass.
+- **The sheet fills in** `Used` (classes booked between the start date and the expiry, counted from the `Bookings` tab by email), `Left`, `Weeks Under 2` (finished 7 day blocks, out of the first four, with fewer than 2 classes), `Expires`, `Status` (green `Active`, yellow `Ending soon` with 3 days or less left, red `Expired`), and `Renewal Sent` (the date).
+- **Rajam approves every email.** She ticks `Send Renewal` on the customers she wants to email, then chooses **Passes > Email ticked renewals** in the sheet menu (reload the sheet once to see the menu). She sees the list and must click Yes. Only passes that are `Ending soon` or `Expired` are emailed. `Renewal Sent` records the date and the tick clears. Nothing is ever sent automatically.
+- **Emails come from the Google account of the person who clicks the menu item**, so Rajam should do it while signed in to her own account. The first time, Google asks her to allow sending email.
+- For a renewal, add a new row with the new start date.
+- Used counts classes booked, not classes attended. Emails only go to addresses typed in the `Passes` tab.
 
 ## Weekly classes
 

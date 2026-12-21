@@ -138,6 +138,7 @@
 
   function apply(data) {
     const site = data.site || {};
+    if (window.SiteUI && site.show_products) window.SiteUI.applyFlags({ products: site.show_products !== 'no' });
     ['headline', 'eyebrow', 'intro', 'banner_title', 'banner_subtitle',
       'podcast_text', 'kombucha_text', 'garfield_text'].forEach(function (k) {
       if (site[k]) setText(k, site[k]);

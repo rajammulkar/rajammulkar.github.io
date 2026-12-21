@@ -61,5 +61,28 @@ window.SiteUI = (function () {
     container._relayout = layout;
   }
 
-  return { trackImage: trackImage, balance: balance };
+  // Switches from the Site tab. Saved in the browser so the next page already knows.
+  const FLAGS_KEY = 'site-flags-v1';
+
+  function applyFlags(flags) {
+    if (!flags || typeof flags.products !== 'boolean') return;
+    try { localStorage.setItem(FLAGS_KEY, JSON.stringify(flags)); } catch (err) { /* storage blocked */ }
+    document.documentElement.classList.toggle('products-off', !flags.products);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-feature="products"]'), function (n) { n.hidden = !flags.products; });
+  }
+
+  function productsEnabled() {
+    try { return JSON.parse(localStorage.getItem(FLAGS_KEY) || '{}').products !== false; } catch (err) { return true; }
+  }
+
+  function loadFlags(apiUrl) {
+    if (!apiUrl || apiUrl.indexOf('PASTE_') === 0) return Promise.resolve();
+    return fetch(apiUrl + '?part=flags').then(function (r) { return r.json(); })
+      .then(function (d) { if (d && d.ok) applyFlags(d.flags); })
+      .catch(function () { /* keep what was saved */ });
+  }
+
+  try { applyFlags(JSON.parse(localStorage.getItem(FLAGS_KEY) || 'null')); } catch (err) { /* ignore */ }
+
+  return { trackImage: trackImage, balance: balance, applyFlags: applyFlags, loadFlags: loadFlags, productsEnabled: productsEnabled };
 })();

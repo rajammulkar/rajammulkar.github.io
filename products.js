@@ -223,7 +223,16 @@ function demoProducts() {
   ];
 }
 
+// Rajam can switch the Products page off with show_products in the Site tab.
+function closed() {
+  productsEl.replaceChildren();
+  formSection.hidden = true;
+  tray.hidden = true;
+  statusEl.textContent = 'Products are not available to order right now. Please check back soon.';
+}
+
 async function load() {
+  if (window.SiteUI && !window.SiteUI.productsEnabled()) closed();
   if (isLocal && location.search.includes('demo')) {
     products = demoProducts();
     render();
@@ -239,6 +248,9 @@ async function load() {
     ]);
     const data = answers[0];
     if (!data.ok) throw new Error('bad response');
+    const site = answers[1].site || {};
+    if (site.show_products) window.SiteUI.applyFlags({ products: site.show_products !== 'no' });
+    if (site.show_products === 'no') { closed(); return; }
     products = data.products || [];
     whatsapp = (answers[1].site && answers[1].site.whatsapp_number) || '';
     render();

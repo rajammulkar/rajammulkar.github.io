@@ -54,7 +54,7 @@ function ss_() {
 function doGet(e) {
   try {
     const asked = e && e.parameter && e.parameter.part;
-    const part = ['content', 'classes', 'products', 'events'].indexOf(asked) >= 0 ? asked : 'all';
+    const part = ['content', 'classes', 'products', 'events', 'flags'].indexOf(asked) >= 0 ? asked : 'all';
     const key = 'resp-' + part;
     const cache = CacheService.getScriptCache();
 
@@ -71,6 +71,7 @@ function doGet(e) {
     if (part === 'classes' || part === 'all') out.classes = getClasses_();
     if (part === 'products' || part === 'all') out.products = getProducts_();
     if (part === 'events' || part === 'all') out.events = getEvents_();
+    if (part === 'flags' || part === 'all') out.flags = getFlags_();
 
     const text = JSON.stringify(out);
     try { cache.put(key, text, CACHE_SECONDS); } catch (err) { /* too large to cache: serve it anyway */ }
@@ -210,9 +211,16 @@ function getContent_() {
     if (url) site[k + '_url'] = url;
   });
 
+  site.show_products = isHidden_(settings.show_products) ? 'no' : 'yes';
+
   const content = { site: site, practices: readPractices_(), gallery: readGallery_() };
   cache.put('content-v2', JSON.stringify(content), CACHE_SECONDS);
   return content;
+}
+
+// Switches Rajam controls in the Site tab. show_products set to no hides the Products page and its links.
+function getFlags_() {
+  return { products: !isHidden_(readSettings_().show_products) };
 }
 
 // Site tab: column A = Setting, column B = Value.
@@ -545,6 +553,7 @@ function getProducts_() {
 // Validate an order, lower the stock, save it, and email the notification address.
 // Called from doPost while the script lock is held.
 function handleOrder_(data) {
+  if (!getFlags_().products) return json_({ ok: false, error: 'Ordering is not open right now.' });
   const name = clean_(data.name, 100);
   const email = clean_(data.email, 150);
   const phone = clean_(data.phone, 30);
@@ -646,4 +655,194 @@ function clean_(value, max) {
 // Stop a visitor's text from being run as a spreadsheet formula.
 function safeCell_(value) {
   return /^[=+\-@]/.test(value) ? "'" + value : value;
+}
+
+// ---------- class passes (for Rajam, from the Passes menu in the sheet) ----------
+
+// Passes tab. You type: Name | Email | Start Date | Classes | Send Renewal (a checkbox)
+// The script fills in:  Used | Left | Weeks Under 2 | Expires | Status | Renewal Sent
+// A pass expires 30 days after its start date. Classes used do not change when it expires.
+// Emails go only to rows Rajam ticks, and they are sent from the account of whoever chooses the menu item.
+const PASSES_SHEET = 'Passes';
+const DEFAULT_PASS_CLASSES = 8;
+const PASS_DAYS = 30;
+const MIN_CLASSES_PER_WEEK = 2;
+const SITE_BOOK_URL = 'https://www.rajammulkar.com/book.html';
+const MAX_RENEWALS_PER_RUN = 50;
+const EXPIRY_NOTICE_DAYS = 3;
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('Passes')
+    .addItem('Update pass status', 'menuUpdatePasses')
+    .addItem('Email ticked renewals', 'menuSendRenewals')
+    .addToUi();
+  try { updatePasses_(); } catch (err) { /* the menu still works */ }
+}
+
+function menuUpdatePasses() {
+  const n = updatePasses_();
+  SpreadsheetApp.getUi().alert(n === null ? 'There is no Passes tab yet.' : 'Updated ' + n + ' pass' + (n === 1 ? '' : 'es') + '.');
+}
+
+// The days a pass covers (yyyy-MM-dd). It expires PASS_DAYS days after the start date.
+function passPeriod_(value, tz) {
+  let iso = toIso_(value, tz);
+  if (!isIso_(iso)) {
+    const d = new Date(iso);
+    if (!iso || isNaN(d.getTime())) return null;
+    iso = Utilities.formatDate(d, tz, 'yyyy-MM-dd');
+  }
+  const end = addDaysIso_(iso, PASS_DAYS);
+  const show = function (x) {
+    const p = x.split('-').map(Number);
+    return MONTH_NAMES[p[1] - 1] + ' ' + p[2];
+  };
+  return { start: iso, end: end, label: show(iso) + ' to ' + show(end) };
+}
+
+// Work out Used, Left, Weeks Under 2, Expires and Status for every pass. Returns the number of passes, or null with no tab.
+function updatePasses_() {
+  const ss = ss_();
+  const sheet = ss.getSheetByName(PASSES_SHEET);
+  if (!sheet) return null;
+  const rows = sheet.getDataRange().getValues();
+  if (rows.length < 2) return 0;
+
+  const tz = ss.getSpreadsheetTimeZone();
+  const today = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
+  const header = rows[0].map(function (h) { return String(h).trim().toLowerCase(); });
+  const col = function (n) { return header.indexOf(n); };
+  if (col('email') < 0 || col('start date') < 0) return 0;
+
+  // Each class a customer booked, counted once, by email.
+  const booked = {};
+  ss.getSheetByName(BOOKINGS_SHEET).getDataRange().getValues().slice(1).forEach(function (b) {
+    const email = String(b[6] || '').trim().toLowerCase();
+    const date = toIso_(b[3], tz);
+    if (!email || !isIso_(date)) return;
+    (booked[email] = booked[email] || {})[b[1] + '|' + date] = date;
+  });
+
+  const out = { used: [], left: [], under: [], expires: [], status: [] };
+  rows.slice(1).forEach(function (r) {
+    const email = String(r[col('email')] || '').trim().toLowerCase();
+    const month = email ? passPeriod_(r[col('start date')], tz) : null;
+    if (!month) { Object.keys(out).forEach(function (k) { out[k].push(['']); }); return; }
+
+    const total = (col('classes') >= 0 && parseInt(r[col('classes')], 10) > 0) ? parseInt(r[col('classes')], 10) : DEFAULT_PASS_CLASSES;
+    const dates = Object.keys(booked[email] || {}).map(function (k) { return booked[email][k]; })
+      .filter(function (d) { return d >= month.start && d <= month.end; });
+    const used = dates.length;
+
+    // The first four 7 day blocks from the start date. Count the finished blocks with fewer than 2 classes.
+    let under = 0;
+    for (let k = 0; k < 4; k++) {
+      const bs = addDaysIso_(month.start, 7 * k);
+      const be = addDaysIso_(bs, 6);
+      if (be >= today) continue;
+      const inBlock = dates.filter(function (d) { return d >= bs && d <= be; }).length;
+      if (inBlock < MIN_CLASSES_PER_WEEK) under++;
+    }
+
+    out.used.push([used]);
+    out.left.push([Math.max(0, total - used)]);
+    out.under.push([under]);
+    out.expires.push([month.end]);
+    out.status.push([today > month.end ? 'Expired' : (daysBetween_(today, month.end) <= EXPIRY_NOTICE_DAYS ? 'Ending soon' : 'Active')]);
+  });
+
+  const put = function (name, key) {
+    if (col(name) < 0) return;
+    sheet.getRange(2, col(name) + 1, out[key].length, 1).setValues(out[key]);
+  };
+  put('used', 'used'); put('left', 'left'); put('weeks under 2', 'under'); put('expires', 'expires'); put('status', 'status');
+
+  if (col('status') >= 0) {
+    const range = sheet.getRange(2, col('status') + 1, out.status.length, 1);
+    range.setBackgrounds(out.status.map(function (s) {
+      return [s[0] === 'Active' ? '#dff3e0' : (s[0] === 'Ending soon' ? '#fff3cd' : (s[0] ? '#f8d7d7' : '#ffffff'))];
+    }));
+  }
+  return out.status.filter(function (s) { return s[0]; }).length;
+}
+
+function daysBetween_(fromIso, toIsoDate) {
+  const a = fromIso.split('-').map(Number);
+  const b = toIsoDate.split('-').map(Number);
+  return Math.round((Date.UTC(b[0], b[1] - 1, b[2]) - Date.UTC(a[0], a[1] - 1, a[2])) / 86400000);
+}
+
+function daysBetween_(fromIso, toIsoDate) {
+  const a = fromIso.split('-').map(Number);
+  const b = toIsoDate.split('-').map(Number);
+  return Math.round((Date.UTC(b[0], b[1] - 1, b[2]) - Date.UTC(a[0], a[1] - 1, a[2])) / 86400000);
+}
+
+// Rajam ticks Send Renewal on the passes she approves, then chooses Passes > Email ticked renewals.
+// She sees who will be emailed and must say Yes. The emails come from her own Google account.
+function menuSendRenewals() {
+  const ui = SpreadsheetApp.getUi();
+  const ss = ss_();
+  const sheet = ss.getSheetByName(PASSES_SHEET);
+  if (!sheet) { ui.alert('There is no Passes tab yet.'); return; }
+  updatePasses_();
+
+  const tz = ss.getSpreadsheetTimeZone();
+  const rows = sheet.getDataRange().getValues();
+  const header = rows[0].map(function (h) { return String(h).trim().toLowerCase(); });
+  const col = function (n) { return header.indexOf(n); };
+  if (col('send renewal') < 0 || col('status') < 0 || col('email') < 0) {
+    ui.alert('The Passes tab needs "Email", "Status" and "Send Renewal" columns.');
+    return;
+  }
+
+  const send = [];
+  const skipped = [];
+  rows.slice(1).forEach(function (r, i) {
+    const flag = r[col('send renewal')];
+    const ticked = flag === true || ['yes', 'y', 'true'].indexOf(String(flag).trim().toLowerCase()) >= 0;
+    if (!ticked) return;
+    const email = String(r[col('email')] || '').trim();
+    const status = String(r[col('status')] || '');
+    const name = String(r[col('name')] || '').trim() || email;
+    const period = passPeriod_(r[col('start date')], tz);
+    if (!EMAIL_RE.test(email) || !period || ['Ending soon', 'Expired'].indexOf(status) < 0) {
+      skipped.push(name + ' (' + (status || 'no status') + ')');
+      return;
+    }
+    const total = (col('classes') >= 0 && parseInt(r[col('classes')], 10) > 0) ? parseInt(r[col('classes')], 10) : DEFAULT_PASS_CLASSES;
+    send.push({ rowIndex: i + 2, name: name, email: email, status: status, period: period, total: total, used: parseInt(r[col('used')], 10) || 0 });
+  });
+
+  const skippedNote = skipped.length ? '\n\nTicked but skipped (the pass is still Active, or the email is not valid):\n' + skipped.join('\n') : '';
+  if (!send.length) {
+    ui.alert('Nobody to email.' + (skippedNote || '\n\nTick Send Renewal on the passes you approve. Only passes that are Ending soon or Expired are emailed.'));
+    return;
+  }
+  if (send.length > MAX_RENEWALS_PER_RUN) { ui.alert('Please tick no more than ' + MAX_RENEWALS_PER_RUN + ' at a time.'); return; }
+
+  const answer = ui.alert('Email ' + send.length + ' renewal notice' + (send.length === 1 ? '' : 's') + '?',
+    send.map(function (s) { return s.name + ' <' + s.email + '> (' + s.status + ')'; }).join('\n') + skippedNote, ui.ButtonSet.YES_NO);
+  if (answer !== ui.Button.YES) return;
+
+  const today = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
+  const sentCol = col('renewal sent');
+  send.forEach(function (s) {
+    const reason = s.status === 'Expired' ? 'your class pass (' + s.period.label + ') has ended'
+      : 'your class pass (' + s.period.label + ') ends on ' + s.period.end;
+    MailApp.sendEmail({
+      to: s.email,
+      subject: s.status === 'Ending soon' ? 'Your class pass is ending soon' : 'Time to renew your class pass',
+      body: ['Hi ' + s.name + ',', '',
+        'Thank you for practicing with me. I noticed that ' + reason + '.',
+        'You booked ' + s.used + ' of ' + s.total + ' classes on this pass.', '',
+        'To keep going, reply to this email to renew your pass, and book your next classes here:', SITE_BOOK_URL, '',
+        'Rajam'].join('\n'),
+      name: 'Rajam Mulkar'
+    });
+    if (sentCol >= 0) sheet.getRange(s.rowIndex, sentCol + 1).setValue(today);
+    sheet.getRange(s.rowIndex, col('send renewal') + 1).setValue(false);
+  });
+  ui.alert('Sent ' + send.length + ' renewal email' + (send.length === 1 ? '' : 's') + '.');
 }

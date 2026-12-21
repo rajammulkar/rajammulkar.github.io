@@ -304,6 +304,8 @@ async function loadEvents() {
   } catch (err) { /* section stays hidden */ }
 }
 
+if (isConfigured && window.SiteUI) SiteUI.loadFlags(API_URL);
+
 async function loadClasses() {
   loadEvents();
   if (isLocal && location.search.includes('demo')) {
