@@ -7,7 +7,7 @@ The script can touch only this one sheet. It cannot read Drive or any other file
 ## Part A: Rajam (about 10 minutes)
 
 1. **The sheet** has these tabs, with these exact header rows (row 1):
-   - `Site`: `Setting | Value`, one row per setting: headline, eyebrow, intro, banner_title, banner_subtitle, rajam_photo, podcast_text, podcast_url, youtube_url, instagram_url, kombucha_text, kombucha_url, kombucha_photo, kombucha_photo_2, kombucha_photo_3, kombucha_photo_4, fizzy_karma_logo, garfield_text, garfield_photo, garfield_instagram_url, contact_email, notification_email, whatsapp_number, whatsapp_group_url, whatsapp_community_url
+   - `Site`: `Setting | Value`, one row per setting: headline, eyebrow, intro, banner_title, banner_subtitle, rajam_photo, podcast_text, podcast_url, youtube_url, instagram_url, kombucha_text, kombucha_url, fizzy_karma_logo, garfield_text, garfield_photo, garfield_instagram_url, contact_email, notification_email, whatsapp_number, whatsapp_group_url, whatsapp_community_url
    - `Practices`: `Title | Description | Order | Show | Photo` (Show: yes or no, where blank counts as yes and no, n, or false hides the row; Photo is optional, a Drive share link)
    - `Gallery`: `Photo | Caption | Order | Show` (Photo is a Drive share link; Caption is optional)
    - `Products`: `Product | Description | Price | Stock | Order | Show | Photo` (Stock is the number available right now; blank means sold out)
@@ -15,7 +15,7 @@ The script can touch only this one sheet. It cannot read Drive or any other file
    - `Classes`: `Class | Date | Time | Duration | Location | Spots | Price | Description | Type | Repeats | Until | Skip` (use real dates and times; Type, Repeats, Until, and Skip are optional. See "Weekly classes" below.)
    - `Bookings`: `Timestamp | ClassID | Class | Date | Time | Name | Email | Spots | Notes | Phone` (leave empty)
 2. **Keep the sheet private.** Do not publish it to the web. Share it as an **Editor** with whoever will deploy the script (Part B).
-3. **Photos.** Upload each photo to Drive, open its **Share** menu, set general access to "Anyone with the link can view", and copy the link. Paste that link into `rajam_photo`, `garfield_photo`, any of the four `kombucha_photo` settings, `fizzy_karma_logo`, the `Photo` column of `Practices`, or the `Photo` column of `Gallery`. The script never reads Drive; it only builds a picture link from the file ID in the link.
+3. **Photos.** Upload each photo to Drive, open its **Share** menu, set general access to "Anyone with the link can view", and copy the link. Paste that link into `rajam_photo`, `garfield_photo`, `fizzy_karma_logo`, the `Photo` column of `Practices`, or the `Photo` column of `Gallery`. The script never reads Drive; it only builds a picture link from the file ID in the link.
 4. **`whatsapp_number`** is Rajam's WhatsApp number with the country code and digits only, for example `14155551234`. After a product order, customers see a button that opens WhatsApp with their order typed in. Leave it blank to hide the button.
 5. **`whatsapp_group_url`** and **`whatsapp_community_url`** are WhatsApp invite links (they start with `https://chat.whatsapp.com/`). They appear as the "Join WhatsApp Group" and "Sound Medicine WhatsApp Community" buttons in the Connect section. A blank row hides its button. Only WhatsApp links are accepted.
 6. **`notification_email`** is where booking emails go. If it is blank, bookings are still saved to the `Bookings` tab, but no email is sent.

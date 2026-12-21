@@ -57,15 +57,15 @@
   }
   layoutPractices();
 
-  // The Fizzy Karma logo: shown above its heading, and in place of the name when there is no kombucha photo.
+  // The Fizzy Karma logo fills the left pane of its section. Until it is set, the pane shows the brand name.
   function setLogo(url) {
     if (!/^https:\/\//i.test(url || '')) return;
-    // With no kombucha photo, the logo fills the frame, and is not repeated above the heading.
-    let inFrame = false;
-    document.querySelectorAll('.photo.brand[data-photo="kombucha_photo"]').forEach(function (frame) {
-      if (frame.tagName === 'IMG') return;
-      inFrame = true;
-      if (frame.querySelector('img')) return;
+    document.querySelectorAll('[data-logo-frame="fizzy_karma_logo"]').forEach(function (frame) {
+      const existing = frame.querySelector('img');
+      if (existing) {
+        if (existing.src !== url) { existing.src = url; track(existing); }
+        return;
+      }
       const logo = document.createElement('img');
       logo.className = 'brand-logo';
       logo.alt = 'Fizzy Karma';
@@ -74,10 +74,6 @@
       track(logo);
       frame.replaceChildren(logo);
       frame.classList.add('has-logo');
-    });
-    document.querySelectorAll('[data-logo="fizzy_karma_logo"]').forEach(function (img) {
-      if (img.src !== url) { img.src = url; track(img); }
-      img.hidden = inFrame;
     });
   }
 
@@ -155,34 +151,21 @@
     });
     setPhoto('rajam_photo', site.rajam_photo_url, 'Rajam Mulkar');
     setPhoto('garfield_photo', site.garfield_photo_url, 'Garfield the cat');
-    setPhoto('kombucha_photo', site.kombucha_photo_url, 'Fizzy Karma');
-    setPhoto('kombucha_photo_2', site.kombucha_photo_2_url, 'Fizzy Karma');
-    setPhoto('kombucha_photo_3', site.kombucha_photo_3_url, 'Fizzy Karma');
-    setPhoto('kombucha_photo_4', site.kombucha_photo_4_url, 'Fizzy Karma');
     setLogo(site.fizzy_karma_logo_url);
     renderPractices(data.practices);
     renderPreview(data.gallery);
   }
 
   // Once the sheet has answered, hide photo spots that have no photo, so visitors never see an empty frame.
-  // Rajam's round portrait stays and shows the logo, and the Fizzy Karma photo stays and shows the brand name.
-  // The small row of kombucha photos shows whichever of its three photos are set.
+  // Rajam's round portrait stays and shows the logo mark.
   function finalizePlaceholders() {
     document.querySelectorAll('[data-photo]').forEach(function (n) {
       var key = n.getAttribute('data-photo');
-      if (n.tagName === 'IMG' || key === 'rajam_photo' || key === 'kombucha_photo') return;
+      if (n.tagName === 'IMG' || key === 'rajam_photo') return;
       n.hidden = true;
       const split = n.closest('.split');
       if (split) split.classList.add('no-photo');
     });
-    // The small kombucha row shows however many photos are set (1 to 3), and hides only when there are none.
-    const strip = document.getElementById('kombucha-strip');
-    if (strip) {
-      const count = strip.querySelectorAll('img').length;
-      strip.hidden = count === 0;
-      strip.style.setProperty('--n', String(Math.max(1, count)));
-      strip.dataset.n = String(count);
-    }
   }
 
   // Show the copy saved on the last visit at once, however old it is, then refresh it from the sheet.
