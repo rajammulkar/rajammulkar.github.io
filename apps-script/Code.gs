@@ -489,6 +489,9 @@ function handleOrder_(data) {
 
   if (!name) return json_({ ok: false, error: 'Please enter your name.' });
   if (!EMAIL_RE.test(email)) return json_({ ok: false, error: 'Please enter a valid email address.' });
+  if (!PHONE_RE.test(phone) || phone.replace(/\D/g, '').length < 7) {
+    return json_({ ok: false, error: 'Please enter a valid phone number.' });
+  }
 
   // Merge duplicate products and drop empty lines.
   const wanted = {};
@@ -548,7 +551,7 @@ function handleOrder_(data) {
       'Order: ' + ref,
       'Name: ' + name,
       'Email: ' + email,
-      'Phone: ' + (phone || '(none)'),
+      'Phone: ' + phone,
       'Notes: ' + (notes || '(none)'),
       '',
       'Items:'

@@ -46,14 +46,14 @@
         <ul id="order-list" class="selected-list"></ul>
         <p id="order-total" class="status"></p>
         <form id="order-form" novalidate>
-          <label>Your name
+          <label>Your name (required)
             <input type="text" id="name" name="name" maxlength="100" autocomplete="name" required>
           </label>
-          <label>Email
+          <label>Email (required)
             <input type="email" id="email" name="email" maxlength="150" autocomplete="email" required>
           </label>
-          <label>Phone (optional)
-            <input type="tel" id="phone" name="phone" maxlength="30" autocomplete="tel">
+          <label>Phone number (required)
+            <input type="tel" id="phone" name="phone" maxlength="30" autocomplete="tel" inputmode="tel" pattern="[0-9+()\-.\s]{7,30}" required>
           </label>
           <label>Pickup or delivery notes
             <textarea id="notes" name="notes" rows="3" maxlength="500"></textarea>

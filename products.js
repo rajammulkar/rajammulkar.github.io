@@ -208,8 +208,8 @@ form.addEventListener('submit', async function (e) {
     messageEl.classList.add('error');
     return;
   }
-  if (!payload.name || !payload.email || !form.email.checkValidity()) {
-    messageEl.textContent = 'Please enter your name and a valid email address.';
+  if (!payload.name || !payload.email || !payload.phone || !form.email.checkValidity() || !form.phone.checkValidity()) {
+    messageEl.textContent = 'Please enter your name, a valid email address, and a valid phone number.';
     messageEl.classList.add('error');
     return;
   }
