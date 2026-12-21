@@ -319,3 +319,9 @@ footer p { margin: 0; }
   .class-spots { margin-left: 2.4rem; }
   .book-banner { padding: 1.75rem 1.25rem; }
 }
+
+/* Make the hidden attribute win over component display rules */
+[hidden] { display: none !important; }
+
+/* Photos loaded from Drive fill their frame */
+img.portrait, img.photo { padding: 0; background: none; display: block; }

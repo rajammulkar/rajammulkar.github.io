@@ -29,19 +29,17 @@
 
     <a class="book-banner" href="book.html">
       <span class="book-banner-text">
-        <span class="book-banner-title">Book a Class</span>
-        <span class="book-banner-sub">See this week's schedule and reserve your spot in one or more classes.</span>
+        <span class="book-banner-title" data-text="banner_title">Book a Class</span>
+        <span class="book-banner-sub" data-text="banner_subtitle">See this week's schedule and reserve your spot in one or more classes.</span>
       </span>
       <span class="book-banner-arrow" aria-hidden="true">&rarr;</span>
     </a>
 
     <section class="hero">
-      <!-- TODO: add Rajam's photo: save it as rajam.jpg in this folder, then replace this div with
-           <img class="portrait" src="rajam.jpg" alt="Rajam Mulkar"> -->
-      <div class="portrait" role="img" aria-label="Photo of Rajam coming soon">Photo of Rajam coming soon</div>
-      <p class="eyebrow">Yoga &middot; Sound &middot; Breath</p>
-      <h1>Find your breath.<br>Find your balance.</h1>
-      <p class="lead">I am Rajam Mulkar, a yogi who teaches Iyengar yoga, sound healing, reiki, and pranayama.</p>
+      <div class="portrait" data-photo="rajam_photo" role="img" aria-label="Photo of Rajam coming soon">Photo of Rajam coming soon</div>
+      <p class="eyebrow" data-text="eyebrow">Yoga &middot; Sound &middot; Breath</p>
+      <h1 data-text="headline">Find your breath.<br>Find your balance.</h1>
+      <p class="lead" data-text="intro">I am Rajam Mulkar, a yogi who teaches Iyengar yoga, sound healing, reiki, and pranayama.</p>
       <div class="cta">
         <a class="btn" href="#practice">Explore my practice</a>
         <a class="btn" href="#podcast">Listen to the podcast</a>
@@ -50,7 +48,7 @@
 
     <section id="practice" class="section">
       <h2>My Practice</h2>
-      <div class="grid four">
+      <div class="grid four" id="practice-grid">
         <article class="card">
           <h3>Iyengar Yoga</h3>
           <p>Precise, mindful alignment in every pose, with props and careful attention to build strength, flexibility, and steadiness.</p>
@@ -74,11 +72,9 @@
       <div class="split">
         <div>
           <h2>The Sound Healing Podcast</h2>
-          <p>Conversations and guided listening on the practice and science of sound healing. Press play, take a breath, and listen.</p>
-          <!-- TODO: replace # with the podcast link (Spotify, Apple Podcasts, or website) -->
-          <a class="btn primary" href="#" target="_blank" rel="noopener">Listen now</a>
-          <!-- TODO: replace # with the YouTube channel link -->
-          <a class="btn" href="#" target="_blank" rel="noopener">Watch on YouTube</a>
+          <p data-text="podcast_text">Conversations and guided listening on the practice and science of sound healing. Press play, take a breath, and listen.</p>
+          <a class="btn primary" data-href="podcast_url" href="#" target="_blank" rel="noopener" hidden>Listen now</a>
+          <a class="btn" data-href="youtube_url" href="#" target="_blank" rel="noopener" hidden>Watch on YouTube</a>
         </div>
         <div class="art" aria-hidden="true">
           <span></span><span></span><span></span><span></span><span></span>
@@ -91,8 +87,8 @@
         <div class="badge" aria-hidden="true">Fizzy<br>Karma</div>
         <div>
           <h2>Fizzy Karma Kombucha</h2>
-          <p>Small batch kombucha, made with care and a little good karma. Taste it for yourself.</p>
-          <a class="btn primary" href="https://www.fizzykarmakombucha.com/" target="_blank" rel="noopener">Shop kombucha</a>
+          <p data-text="kombucha_text">Small batch kombucha, made with care and a little good karma. Taste it for yourself.</p>
+          <a class="btn primary" data-href="kombucha_url" href="https://www.fizzykarmakombucha.com/" target="_blank" rel="noopener">Shop kombucha</a>
         </div>
       </div>
     </section>
@@ -101,13 +97,10 @@
       <div class="split">
         <div>
           <h2>Meet Garfield</h2>
-          <p>Garfield is the cat who runs the house, and he is learning new tricks every week. Follow his progress on his own Instagram account.</p>
-          <!-- TODO: replace # with Garfield's Instagram link -->
-          <a class="btn primary" href="#" target="_blank" rel="noopener">Follow Garfield</a>
+          <p data-text="garfield_text">Garfield is the cat who runs the house, and he is learning new tricks every week. Follow his progress on his own Instagram account.</p>
+          <a class="btn primary" data-href="garfield_instagram_url" href="#" target="_blank" rel="noopener" hidden>Follow Garfield</a>
         </div>
-        <!-- TODO: add a photo of Garfield: save it as garfield.jpg in this folder, then replace this div with
-             <img src="garfield.jpg" alt="Garfield the cat"> -->
-        <div class="photo" role="img" aria-label="Photo of Garfield coming soon">Photo of Garfield coming soon</div>
+        <div class="photo" data-photo="garfield_photo" role="img" aria-label="Photo of Garfield coming soon">Photo of Garfield coming soon</div>
       </div>
     </section>
 
@@ -115,15 +108,12 @@
       <h2>Connect</h2>
       <p>To book a class or session, or just to say hello, find me online.</p>
       <div class="cta">
-        <!-- TODO: replace # with Rajam's Instagram link -->
-        <a class="btn" href="#" target="_blank" rel="noopener">Instagram</a>
-        <!-- TODO: replace # with the YouTube channel link -->
-        <a class="btn" href="#" target="_blank" rel="noopener">YouTube</a>
-        <!-- TODO: replace # with the podcast link -->
-        <a class="btn" href="#" target="_blank" rel="noopener">Podcast</a>
-        <a class="btn" href="https://www.fizzykarmakombucha.com/" target="_blank" rel="noopener">Kombucha</a>
+        <a class="btn" data-href="instagram_url" href="#" target="_blank" rel="noopener" hidden>Instagram</a>
+        <a class="btn" data-href="youtube_url" href="#" target="_blank" rel="noopener" hidden>YouTube</a>
+        <a class="btn" data-href="podcast_url" href="#" target="_blank" rel="noopener" hidden>Podcast</a>
+        <a class="btn" data-href="kombucha_url" href="https://www.fizzykarmakombucha.com/" target="_blank" rel="noopener">Kombucha</a>
+        <a class="btn primary" data-href="contact_email" href="#" hidden>Email me</a>
       </div>
-      <!-- TODO: add a contact email: <a class="btn primary" href="mailto:name@example.com">Email me</a> -->
     </section>
 
   </main>
@@ -132,5 +122,7 @@
     <p>&copy; 2026 Rajam Mulkar</p>
   </footer>
 
+  <script src="config.js"></script>
+  <script src="content.js"></script>
 </body>
 </html>

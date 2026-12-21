@@ -1,41 +1,34 @@
-# Booking backend setup (about 15 minutes, done by Rajam)
+# Content and booking backend setup
 
-The website never sees the spreadsheet. A small script inside the sheet reads it privately and hands the website only the class list. Do these steps while signed in to Rajam's Google account.
+The website never connects to Rajam's sheet. A small script that lives inside the sheet returns only public content. Rajam edits the sheet; the site updates within about 5 minutes. Only code changes need a redeploy.
 
-## 1. Prepare the sheet
+The script can touch only this one sheet. It cannot read Drive or any other file, and Google's permission screen will say so.
 
-1. Open the class schedule in Google Drive. If it is an Excel file (.xlsx), choose **File > Save as Google Sheets**. The script cannot read .xlsx directly.
-2. Keep the sheet **private**. Do not share it or publish it to the web.
-3. Rename the first tab to `Classes`, with this header row in row 1 (order does not matter, names do):
+## Part A: Rajam (about 10 minutes)
 
-   `Class | Date | Time | Duration | Location | Spots | Price | Description`
+1. **The sheet** has these tabs, with these exact header rows (row 1):
+   - `Site`: `Setting | Value`, one row per setting: headline, eyebrow, intro, banner_title, banner_subtitle, rajam_photo, podcast_text, podcast_url, youtube_url, instagram_url, kombucha_text, kombucha_url, garfield_text, garfield_photo, garfield_instagram_url, contact_email, notification_email
+   - `Practices`: `Title | Description | Order | Show` (Show: yes or no)
+   - `Classes`: `Class | Date | Time | Duration | Location | Spots | Price | Description` (use real dates and times)
+   - `Bookings`: `Timestamp | ClassID | Class | Date | Time | Name | Email | Spots | Notes` (leave empty)
+2. **Keep the sheet private.** Do not publish it to the web. Share it as an **Editor** with whoever will deploy the script (Part B).
+3. **Photos.** Upload each photo to Drive, open its **Share** menu, set general access to "Anyone with the link can view", and copy the link. Paste that link into `rajam_photo` or `garfield_photo`. The script never reads Drive; it only builds a picture link from the file ID in the link.
+4. **`notification_email`** is where booking emails go. If it is blank, bookings are still saved to the `Bookings` tab, but no email is sent.
 
-   Use real dates and times (format the cells as Date and Time). `Spots` is the capacity; leave it blank for unlimited.
-4. Add a second tab named `Bookings` with this header row:
+## Part B: whoever deploys (one time)
 
-   `Timestamp | ClassID | Class | Date | Time | Name | Email | Spots | Notes`
+1. Open Rajam's sheet. Choose **Extensions > Apps Script**. The script must be created from inside the sheet this way.
+2. Delete the starter code and paste in `apps-script/Code.gs`.
+3. Click the gear icon (**Project Settings**), turn on **Show "appsscript.json" manifest file in editor**, go back to the editor, open `appsscript.json`, and replace its contents with `apps-script/appsscript.json`. This limits the script to this one sheet and sending email.
+4. Click **Deploy > New deployment > Web app**. Set **Execute as: Me** and **Who has access: Anyone**. Deploy.
+5. Check the permission screen. It must list only: "See, edit, create, and delete your spreadsheets in Google Drive" limited to this sheet, and "Send email as you". If it asks for all of your Drive files, stop and re-check step 3.
+6. Copy the **Web app URL** (it ends in `/exec`) and paste it into `API_URL` in `config.js`. Push the site.
 
-## 2. Add the script
+"Anyone" lets the website call the script. It does not open the sheet. Visitors can see only what the script returns: public text, links, photo links, class types, upcoming classes, and spots left. The notification email and the `Bookings` tab are never returned.
 
-1. In the sheet, choose **Extensions > Apps Script**.
-2. Replace the contents of `Code.gs` with the file `apps-script/Code.gs` from the website repo.
-3. Click **Save**.
+## Good to know
 
-## 3. Deploy it
-
-1. Click **Deploy > New deployment > Web app**.
-2. Set **Execute as: Me** and **Who has access: Anyone**.
-3. Click **Deploy** and approve the permission prompts (read the sheet, send email).
-4. Copy the **Web app URL** (it ends in `/exec`).
-
-"Anyone" lets the website call the script. It does not open the sheet. Visitors can see only what the script returns: the upcoming class list and remaining spots.
-
-## 4. Connect the website
-
-Paste the Web app URL into `API_URL` at the top of `book.js` and push the site.
-
-## Notes
-
-- Booking emails go to the Google account that owns the sheet. Google limits consumer accounts to about 100 emails per day.
-- After you edit `Code.gs`, choose **Deploy > Manage deployments > Edit > New version** so the change goes live.
-- The script does not email visitors a confirmation. That would let strangers use the form to send email to any address.
+- Edits to the sheet appear on the site within about 5 minutes (the script caches content for 5 minutes, and browsers keep a 5 minute copy).
+- A link in the sheet must start with `https://` or it is ignored. A link that is blank stays hidden on the site.
+- After changing `Code.gs`, choose **Deploy > Manage deployments > Edit > New version**. The URL stays the same.
+- Visitors do not get a confirmation email. That would let strangers use the form to send email to any address.

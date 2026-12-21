@@ -1,5 +1,5 @@
-// Paste the Apps Script Web app URL here (see apps-script/SETUP.md).
-const API_URL = 'PASTE_WEB_APP_URL_HERE';
+// The Apps Script web app URL is set in config.js.
+const API_URL = (window.SITE_CONFIG || {}).API_URL || 'PASTE_WEB_APP_URL_HERE';
 
 const isConfigured = !API_URL.startsWith('PASTE_');
 const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname);
