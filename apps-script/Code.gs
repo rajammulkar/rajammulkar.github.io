@@ -38,6 +38,8 @@ const PUBLIC_URL_KEYS = [
 const WHATSAPP_URL_KEYS = ['whatsapp_group_url', 'whatsapp_community_url'];
 const WHATSAPP_URL_RE = /^https:\/\/(chat\.whatsapp\.com|whatsapp\.com|www\.whatsapp\.com|wa\.me)\/[^\s<>"']+$/i;
 const PHOTO_KEYS = ['rajam_photo', 'garfield_photo', 'kombucha_photo', 'kombucha_photo_2', 'kombucha_photo_3', 'kombucha_photo_4'];
+// Picture width in pixels for each spot, about twice its size on screen so it stays sharp on phones.
+const PHOTO_WIDTHS = { rajam_photo: 700, garfield_photo: 900, kombucha_photo: 900, kombucha_photo_2: 700, kombucha_photo_3: 700, kombucha_photo_4: 700 };
 
 function ss_() {
   return SpreadsheetApp.getActiveSpreadsheet();
@@ -201,7 +203,7 @@ function getContent_() {
   if (whatsapp.length >= 8 && whatsapp.length <= 15) site.whatsapp_number = whatsapp;
 
   PHOTO_KEYS.forEach(function (k) {
-    const url = photoUrl_(settings[k]);
+    const url = photoUrl_(settings[k], PHOTO_WIDTHS[k]);
     if (url) site[k + '_url'] = url;
   });
 
@@ -284,7 +286,8 @@ function readGallery_() {
 function photoUrl_(value, width) {
   const m = String(value || '').match(/\/d\/([A-Za-z0-9_-]{10,})|[?&]id=([A-Za-z0-9_-]{10,})|^([A-Za-z0-9_-]{20,})$/);
   const id = m && (m[1] || m[2] || m[3]);
-  return id ? 'https://drive.google.com/thumbnail?id=' + id + '&sz=w' + (width || 1200) : '';
+  // The direct link skips a redirect that Google never lets browsers keep, and it can be saved for a day.
+  return id ? 'https://lh3.googleusercontent.com/d/' + id + '=w' + (width || 1200) : '';
 }
 
 function notificationEmail_() {

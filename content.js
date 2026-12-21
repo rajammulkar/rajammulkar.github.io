@@ -11,6 +11,9 @@
   function doneLoading() { root.classList.remove('content-loading'); }
   setTimeout(doneLoading, 6000);
 
+  // Pictures show a loading shimmer until they arrive (helpers are in site-ui.js).
+  function track(img) { if (window.SiteUI) window.SiteUI.trackImage(img); }
+
   // Sheet text is inserted with textContent only, never innerHTML.
   function setText(key, value) {
     document.querySelectorAll('[data-text="' + key + '"]').forEach(function (n) { n.textContent = value; });
@@ -31,7 +34,7 @@
     document.querySelectorAll('[data-photo="' + key + '"]').forEach(function (holder) {
       // Already a picture (from the saved copy): just update it if the link changed.
       if (holder.tagName === 'IMG') {
-        if (holder.src !== url) holder.src = url;
+        if (holder.src !== url) { holder.src = url; track(holder); }
         return;
       }
       const img = document.createElement('img');
@@ -39,38 +42,19 @@
       img.src = url;
       img.alt = altText;
       img.referrerPolicy = 'no-referrer';
-      img.className = holder.className.replace('placeholder', '').trim();
+      img.className = holder.className.replace('placeholder', '').replace('brand', '').trim();
+      track(img);
+      img.decoding = 'async';
+      if (key === 'rajam_photo') img.setAttribute('fetchpriority', 'high');
       holder.replaceWith(img);
     });
   }
 
-  // Pick how many cards go in each row so the last row is never a lone card.
-  // Example: 5 cards become 3 + 2, 7 become 4 + 3, 9 become 3 + 3 + 3.
-  function pickColumns(n, maxCols) {
-    if (n <= maxCols) return Math.max(1, n);
-    let best = maxCols;
-    let bestLast = n % maxCols || maxCols;
-    for (let c = maxCols - 1; c >= 2; c--) {
-      const last = n % c || c;
-      if (last > bestLast) { best = c; bestLast = last; }
-    }
-    return best;
-  }
-
+  // Class-type cards go in balanced rows, so the last row is never a lone card.
   function layoutPractices() {
     const grid = document.getElementById('practice-grid');
-    if (!grid) return;
-    const gap = 20;
-    const minCard = 230;
-    const maxCols = Math.max(1, Math.min(4, Math.floor((grid.clientWidth + gap) / (minCard + gap))));
-    grid.style.setProperty('--cols', String(pickColumns(grid.children.length, maxCols)));
+    if (grid && window.SiteUI) window.SiteUI.balance(grid, { minCard: 230, maxCols: 4, gap: 20, mode: 'cards' });
   }
-
-  let resizeTimer;
-  window.addEventListener('resize', function () {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(layoutPractices, 100);
-  });
   layoutPractices();
 
   function renderPractices(list) {
@@ -90,6 +74,7 @@
         pic.alt = '';
         pic.loading = 'lazy';
         pic.referrerPolicy = 'no-referrer';
+        track(pic);
         card.appendChild(pic);
       }
       const h = document.createElement('h3');
@@ -113,6 +98,7 @@
     section.hidden = photos.length < 3;
     if (section.hidden) { strip.replaceChildren(); return; }
     strip.style.setProperty('--n', String(photos.length));
+    strip.dataset.n = String(photos.length);
     strip.replaceChildren();
     photos.forEach(function (g) {
       const a = document.createElement('a');
@@ -124,6 +110,7 @@
       img.alt = g.caption || 'Photo';
       img.loading = 'lazy';
       img.referrerPolicy = 'no-referrer';
+      track(img);
       a.appendChild(img);
       strip.appendChild(a);
     });
@@ -152,6 +139,21 @@
     renderPreview(data.gallery);
   }
 
+  // Once the sheet has answered, hide photo spots that have no photo, so visitors never see an empty frame.
+  // Rajam's round portrait stays and shows the logo, and the Fizzy Karma photo stays and shows the brand name.
+  // The row of three kombucha photos needs all three.
+  function finalizePlaceholders() {
+    document.querySelectorAll('[data-photo]').forEach(function (n) {
+      var key = n.getAttribute('data-photo');
+      if (n.tagName === 'IMG' || key === 'rajam_photo' || key === 'kombucha_photo') return;
+      n.hidden = true;
+      const split = n.closest('.split');
+      if (split) split.classList.add('no-photo');
+    });
+    const strip = document.getElementById('kombucha-strip');
+    if (strip && strip.querySelectorAll('img').length < 3) strip.hidden = true;
+  }
+
   // Show the copy saved on the last visit at once, however old it is, then refresh it from the sheet.
   // Returning visitors see Rajam's photo immediately, while the sheet answers in the background.
   try {
@@ -162,10 +164,11 @@
   fetch(API_URL + '?part=content')
     .then(function (res) { return res.json(); })
     .then(function (data) {
-      if (!data.ok) return;
+      if (!data.ok) return false;
       apply(data);
       try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data: data })); } catch (err) { /* storage full or blocked */ }
+      return true;
     })
-    .catch(function () { /* keep the fallback text */ })
-    .then(doneLoading);
+    .catch(function () { return false; /* keep the fallback text */ })
+    .then(function (ok) { doneLoading(); if (ok) finalizePlaceholders(); });
 })();

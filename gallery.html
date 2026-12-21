@@ -7,6 +7,8 @@
   <meta name="description" content="Photos from Rajam Mulkar's yoga, sound healing, and kombucha world, and of Garfield the cat.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin>
+  <link rel="preconnect" href="https://script.google.com">
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="stylesheet" href="style.css">
@@ -32,13 +34,13 @@
     </section>
 
     <section class="section">
-      <div id="gallery" class="gallery" aria-live="polite">
-        <div class="tile placeholder" role="img" aria-label="Photo coming soon">Photo coming soon</div>
-        <div class="tile placeholder" role="img" aria-label="Photo coming soon">Photo coming soon</div>
-        <div class="tile placeholder" role="img" aria-label="Photo coming soon">Photo coming soon</div>
-        <div class="tile placeholder" role="img" aria-label="Photo coming soon">Photo coming soon</div>
-        <div class="tile placeholder" role="img" aria-label="Photo coming soon">Photo coming soon</div>
-        <div class="tile placeholder" role="img" aria-label="Photo coming soon">Photo coming soon</div>
+      <div id="gallery" class="gallery" aria-live="polite" aria-busy="true">
+        <div class="tile skeleton" aria-hidden="true"></div>
+        <div class="tile skeleton" aria-hidden="true"></div>
+        <div class="tile skeleton" aria-hidden="true"></div>
+        <div class="tile skeleton" aria-hidden="true"></div>
+        <div class="tile skeleton" aria-hidden="true"></div>
+        <div class="tile skeleton" aria-hidden="true"></div>
       </div>
     </section>
   </main>
@@ -58,6 +60,7 @@
   </footer>
 
   <script src="config.js"></script>
+  <script src="site-ui.js"></script>
   <script src="gallery.js"></script>
 </body>
 </html>

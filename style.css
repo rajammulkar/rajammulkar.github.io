@@ -438,4 +438,56 @@ img.badge { object-fit: cover; transform: none; box-shadow: 0 4px 18px rgba(60, 
 
 /* Moments strip: one row of 3 or 4 equal photos, two per row on phones */
 #gallery-preview { grid-template-columns: repeat(var(--n, 4), 1fr); }
-@media (max-width: 720px) { #gallery-preview { grid-template-columns: repeat(2, 1fr); } }
+
+/* Empty photo frames show the logo mark, never words */
+.portrait:empty, .photo:empty, .tile.placeholder:empty {
+  background: #e4dfd9 url(icon.svg) center / 30% no-repeat;
+}
+.split.no-photo { grid-template-columns: 1fr; }
+.split.no-photo > div { max-width: 40rem; }
+
+/* Gallery loading tiles and empty state */
+.tile.skeleton { background: #e4dfd9; animation: shimmer 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .tile.skeleton { animation: none; } }
+.empty-state { text-align: center; padding: 3rem 1rem; }
+.empty-state p { color: var(--muted); font-size: 1.1rem; margin: 0 0 1.5rem; }
+
+/* Picture loading animation: a moving sheen until the picture arrives, then a gentle fade in */
+img.is-loading {
+  color: transparent;
+  background: linear-gradient(100deg, #e4dfd9 30%, #f4f1ed 50%, #e4dfd9 70%);
+  background-size: 250% 100%;
+  animation: sheen 1.3s linear infinite;
+}
+@keyframes sheen { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+img.is-loaded { animation: fadein 0.4s ease-out; }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+img.is-broken { color: transparent; background: #e4dfd9 url(icon.svg) center / 30% no-repeat; }
+.lightbox img.is-loading { min-width: min(70vw, 420px); min-height: min(50vh, 300px); }
+@media (prefers-reduced-motion: reduce) { img.is-loading, img.is-loaded { animation: none; } }
+
+/* Balanced rows for the gallery and products */
+.gallery.balanced { grid-template-columns: repeat(var(--cols, 3), 1fr); }
+.gallery.balanced .span-row button { aspect-ratio: 16 / 9; }
+.gallery.balanced .span-row { grid-column: 1 / -1; }
+.products.balanced { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.25rem; }
+.products.balanced .card { flex: 0 0 calc((100% - (var(--cols, 4) - 1) * 1.25rem) / var(--cols, 4)); }
+.card-photo.is-loading, .card-photo.is-loaded { width: 100%; }
+
+/* The Moments strip always shows its 3 or 4 photos in one row, or 2 by 2 for four on a phone */
+#gallery-preview { grid-template-columns: repeat(var(--n, 4), 1fr); }
+@media (max-width: 720px) { #gallery-preview[data-n="4"] { grid-template-columns: repeat(2, 1fr); } }
+
+/* Fizzy Karma photo placeholder: the brand name on red, until Rajam adds a photo */
+.photo.brand {
+  display: grid;
+  place-items: center;
+  background: var(--red);
+  color: #fff;
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 600;
+  font-size: clamp(2rem, 6vw, 3.2rem);
+  line-height: 1.05;
+  text-align: center;
+  box-shadow: inset 0 0 0 10px rgba(255, 255, 255, 0.22);
+}

@@ -53,9 +53,8 @@ function render() {
       img.alt = p.name;
       img.loading = 'lazy';
       img.referrerPolicy = 'no-referrer';
+      if (window.SiteUI) window.SiteUI.trackImage(img);
       card.appendChild(img);
-    } else {
-      card.appendChild(el('div', 'card-photo placeholder', 'Photo coming soon'));
     }
 
     card.appendChild(el('h3', '', p.name));
@@ -93,6 +92,7 @@ function render() {
     card.appendChild(stepper);
     productsEl.appendChild(card);
   });
+  if (window.SiteUI) window.SiteUI.balance(productsEl, { minCard: 250, maxCols: 4, gap: 20, mode: 'cards' });
   update();
 }
 

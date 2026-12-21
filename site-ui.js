@@ -1,0 +1,65 @@
+// Small shared helpers for pictures: a loading animation, and rows that never end with one lone picture.
+window.SiteUI = (function () {
+  // Show a soft shimmer until a picture has loaded, then fade it in. A broken link shows the logo mark instead.
+  function trackImage(img) {
+    img.classList.remove('is-loaded', 'is-broken');
+    img.classList.add('is-loading');
+    img.addEventListener('load', function () {
+      img.classList.remove('is-loading');
+      img.classList.add('is-loaded');
+    }, { once: true });
+    img.addEventListener('error', function () {
+      img.classList.remove('is-loading');
+      img.classList.add('is-broken');
+    }, { once: true });
+    if (img.complete && img.naturalWidth) {            // already saved in the browser
+      img.classList.remove('is-loading');
+      img.classList.add('is-loaded');
+    }
+  }
+
+  // How many pictures go in each row so the last row is never a lone picture.
+  // Example with up to 4 per row: 5 becomes 3 + 2, 7 becomes 4 + 3, 9 becomes 3 + 3 + 3.
+  function pickColumns(n, maxCols) {
+    if (n <= maxCols) return Math.max(1, n);
+    let best = maxCols;
+    let bestLast = n % maxCols || maxCols;
+    for (let c = maxCols - 1; c >= 2; c--) {
+      const last = n % c || c;
+      if (last > bestLast) { best = c; bestLast = last; }
+    }
+    return best;
+  }
+
+  // Lay out a container's children in balanced rows, and keep it balanced when the window changes size.
+  // mode "cards": short rows are centered. mode "tiles": a grid; if a lone picture is unavoidable
+  // (for example 5 pictures on a 2 column phone), it spans the whole row as a wide featured picture.
+  function balance(container, options) {
+    const o = options || {};
+    const gap = o.gap || 16;
+    container.classList.add('balanced');
+    container.dataset.mode = o.mode || 'cards';
+
+    function layout() {
+      const width = container.clientWidth;
+      if (!width) return;
+      const items = Array.prototype.filter.call(container.children, function (c) { return !c.hidden; });
+      const maxCols = Math.max(1, Math.min(o.maxCols || 4, Math.floor((width + gap) / ((o.minCard || 200) + gap))));
+      const cols = pickColumns(items.length, maxCols);
+      container.style.setProperty('--cols', String(cols));
+      items.forEach(function (c) { c.classList.remove('span-row'); });
+      if (o.mode === 'tiles' && cols > 1 && items.length > 1 && items.length % cols === 1) {
+        items[items.length - 1].classList.add('span-row');
+      }
+    }
+
+    layout();
+    if (!container._balanceWatcher && 'ResizeObserver' in window) {
+      container._balanceWatcher = new ResizeObserver(layout);
+      container._balanceWatcher.observe(container);
+    }
+    container._relayout = layout;
+  }
+
+  return { trackImage: trackImage, balance: balance };
+})();
