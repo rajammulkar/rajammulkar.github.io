@@ -60,12 +60,12 @@
   // The Fizzy Karma logo: shown above its heading, and in place of the name when there is no kombucha photo.
   function setLogo(url) {
     if (!/^https:\/\//i.test(url || '')) return;
-    document.querySelectorAll('[data-logo="fizzy_karma_logo"]').forEach(function (img) {
-      if (img.src !== url) { img.src = url; track(img); }
-      img.hidden = false;
-    });
+    // With no kombucha photo, the logo fills the frame, and is not repeated above the heading.
+    let inFrame = false;
     document.querySelectorAll('.photo.brand[data-photo="kombucha_photo"]').forEach(function (frame) {
-      if (frame.tagName === 'IMG' || frame.querySelector('img')) return;
+      if (frame.tagName === 'IMG') return;
+      inFrame = true;
+      if (frame.querySelector('img')) return;
       const logo = document.createElement('img');
       logo.className = 'brand-logo';
       logo.alt = 'Fizzy Karma';
@@ -74,6 +74,10 @@
       track(logo);
       frame.replaceChildren(logo);
       frame.classList.add('has-logo');
+    });
+    document.querySelectorAll('[data-logo="fizzy_karma_logo"]').forEach(function (img) {
+      if (img.src !== url) { img.src = url; track(img); }
+      img.hidden = inFrame;
     });
   }
 
@@ -162,7 +166,7 @@
 
   // Once the sheet has answered, hide photo spots that have no photo, so visitors never see an empty frame.
   // Rajam's round portrait stays and shows the logo, and the Fizzy Karma photo stays and shows the brand name.
-  // The row of three kombucha photos needs all three.
+  // The small row of kombucha photos shows whichever of its three photos are set.
   function finalizePlaceholders() {
     document.querySelectorAll('[data-photo]').forEach(function (n) {
       var key = n.getAttribute('data-photo');
@@ -171,8 +175,14 @@
       const split = n.closest('.split');
       if (split) split.classList.add('no-photo');
     });
+    // The small kombucha row shows however many photos are set (1 to 3), and hides only when there are none.
     const strip = document.getElementById('kombucha-strip');
-    if (strip && strip.querySelectorAll('img').length < 3) strip.hidden = true;
+    if (strip) {
+      const count = strip.querySelectorAll('img').length;
+      strip.hidden = count === 0;
+      strip.style.setProperty('--n', String(Math.max(1, count)));
+      strip.dataset.n = String(count);
+    }
   }
 
   // Show the copy saved on the last visit at once, however old it is, then refresh it from the sheet.

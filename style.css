@@ -367,7 +367,6 @@ img.badge { object-fit: cover; transform: none; box-shadow: 0 4px 18px rgba(60, 
 /* Kombucha photo row */
 .photo-strip.three { grid-template-columns: repeat(3, 1fr); margin-top: 2.5rem; }
 .photo-strip.three .tile { aspect-ratio: 4 / 3; }
-@media (max-width: 720px) { .photo-strip.three { grid-template-columns: 1fr; } }
 
 /* Kombucha order page */
 .products { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.25rem; margin-top: 1.5rem; }
@@ -496,3 +495,32 @@ img.is-broken { color: transparent; background: #e4dfd9 url(icon.svg) center / 3
 .fk-logo { height: 64px; width: auto; max-width: 220px; object-fit: contain; display: block; margin-bottom: 0.75rem; }
 .photo.brand.has-logo { background: #fff; box-shadow: inset 0 0 0 1px #e2ddd7; }
 .photo.brand img.brand-logo { max-width: 70%; max-height: 70%; object-fit: contain; }
+
+/* The Fizzy Karma logo keeps its own shape. These rules beat the general picture rules for split sections. */
+.split img.fk-logo {
+  width: auto;
+  height: 110px;
+  max-width: 100%;
+  aspect-ratio: auto;
+  object-fit: contain;
+  border-radius: 10px;
+  margin-bottom: 1rem;
+}
+.photo.brand.has-logo { padding: 1.25rem; }
+.split .photo.brand img.brand-logo {
+  width: auto;
+  height: auto;
+  max-width: 78%;
+  max-height: 88%;
+  aspect-ratio: auto;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+/* Small kombucha row: as many columns as there are photos, never a gap */
+.photo-strip.three { grid-template-columns: repeat(var(--n, 3), 1fr); }
+.photo-strip.three[data-n="1"] { max-width: 28rem; margin-left: auto; margin-right: auto; }
+@media (max-width: 720px) {
+  .photo-strip.three { grid-template-columns: repeat(var(--n, 3), 1fr); gap: 0.6rem; }
+  .photo-strip.three[data-n="3"] { grid-template-columns: 1fr; gap: 1rem; }
+}
