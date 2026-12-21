@@ -31,6 +31,15 @@ The script can touch only this one sheet. It cannot read Drive or any other file
 
 "Anyone" lets the website call the script. It does not open the sheet. Visitors can see only what the script returns: public text, links, photo links, class types, upcoming classes, and spots left. The notification email and the `Bookings` tab are never returned.
 
+## Special events
+
+The **Events** tab feeds the "Special Events" section above the weekly classes. Row 1 headers: `Title | Date | End Date | Time | Location | Price | Description | Photo | Link | Show`. One row per event.
+
+- **Title** and **Date** (year-month-day, such as `2027-02-14`) are required. **End Date** is for multi-day events.
+- **Time** is free text, such as `7:00 PM` or `9 AM to 5 PM`. **Price** is free text, such as `$30`.
+- **Photo** is a Drive share link ("Anyone with the link can view"). **Link** is an optional `https://` page; it shows a "Learn more" button.
+- **Show** set to `no` hides a row. Past events disappear on their own. If nothing is upcoming, the section is hidden. The site shows up to 12 events, soonest first.
+
 ## Weekly classes
 
 A class that meets every week needs one row, not one per week.

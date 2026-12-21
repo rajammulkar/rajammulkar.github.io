@@ -259,6 +259,17 @@ footer p { margin: 0; }
 .book-banner:hover .book-banner-arrow { transform: translateX(8px); }
 
 /* Weekly schedule */
+.schedule-title { margin: 0 0 1rem; }
+.events { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+.event-card { background: #fff; border: 1px solid #e6e1d8; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+.event-card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+.event-body { padding: 1rem 1.1rem 1.2rem; display: flex; flex-direction: column; gap: 0.35rem; flex: 1; align-items: flex-start; }
+.event-body h3 { margin: 0; font-size: 1.2rem; }
+.event-body p { margin: 0; }
+.event-when { color: var(--red); font-weight: 600; }
+.event-where, .event-price { color: #555; font-size: 0.95rem; }
+.event-price { font-weight: 600; color: #111; }
+.event-body .btn { margin-top: auto; }
 .week-nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
 .week-nav h2 { margin: 0; font-size: clamp(1.3rem, 3vw, 1.8rem); text-align: center; flex: 1; }
 .week-nav .btn { cursor: pointer; font: inherit; font-weight: 600; background: transparent; }

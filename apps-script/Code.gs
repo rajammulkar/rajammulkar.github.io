@@ -11,6 +11,8 @@
 const SITE_SHEET = 'Site';
 const PRACTICES_SHEET = 'Practices';
 const GALLERY_SHEET = 'Gallery';
+const EVENTS_SHEET = 'Events';
+const MAX_EVENTS = 12;
 const PRODUCTS_SHEET = 'Products';
 const ORDERS_SHEET = 'Orders';
 const MAX_QTY_PER_ITEM = 12;
@@ -52,7 +54,7 @@ function ss_() {
 function doGet(e) {
   try {
     const asked = e && e.parameter && e.parameter.part;
-    const part = ['content', 'classes', 'products'].indexOf(asked) >= 0 ? asked : 'all';
+    const part = ['content', 'classes', 'products', 'events'].indexOf(asked) >= 0 ? asked : 'all';
     const key = 'resp-' + part;
     const cache = CacheService.getScriptCache();
 
@@ -68,6 +70,7 @@ function doGet(e) {
     }
     if (part === 'classes' || part === 'all') out.classes = getClasses_();
     if (part === 'products' || part === 'all') out.products = getProducts_();
+    if (part === 'events' || part === 'all') out.events = getEvents_();
 
     const text = JSON.stringify(out);
     try { cache.put(key, text, CACHE_SECONDS); } catch (err) { /* too large to cache: serve it anyway */ }
@@ -356,6 +359,54 @@ function getClasses_() {
     return a.date.localeCompare(b.date) || startMinutes_(a.time) - startMinutes_(b.time);
   });
   return classes;
+}
+
+// ---------- special events ----------
+
+// Events tab: Title | Date | End Date | Time | Location | Price | Description | Photo | Link | Show
+// Past events are dropped. An event is past once its last day (End Date, or Date) is before today.
+function getEvents_() {
+  const ss = ss_();
+  const sheet = ss.getSheetByName(EVENTS_SHEET);
+  if (!sheet) return [];
+  const rows = sheet.getDataRange().getValues();
+  if (rows.length < 2) return [];
+
+  const tz = ss.getSpreadsheetTimeZone();
+  const today = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
+  const header = rows[0].map(function (h) { return String(h).trim().toLowerCase(); });
+  const col = function (n) { return header.indexOf(n); };
+  const text = function (r, n, max) { return col(n) >= 0 ? String(r[col(n)] === undefined ? '' : r[col(n)]).trim().slice(0, max) : ''; };
+
+  const events = [];
+  rows.slice(1).forEach(function (r) {
+    const title = text(r, 'title', 120);
+    if (!title) return;
+    if (col('show') >= 0 && isHidden_(r[col('show')])) return;
+
+    const date = col('date') >= 0 ? toIso_(r[col('date')], tz) : '';
+    if (!isIso_(date)) return;                       // an event needs a real date
+    let endDate = col('end date') >= 0 ? toIso_(r[col('end date')], tz) : '';
+    if (!isIso_(endDate) || endDate < date) endDate = '';
+    if ((endDate || date) < today) return;
+
+    const timeRaw = col('time') >= 0 ? r[col('time')] : '';
+    const link = text(r, 'link', 400);
+    events.push({
+      title: title,
+      date: date,
+      endDate: endDate,
+      time: timeRaw instanceof Date ? Utilities.formatDate(timeRaw, tz, 'h:mm a') : String(timeRaw || '').trim().slice(0, 60),
+      location: text(r, 'location', 150),
+      price: text(r, 'price', 60),
+      description: text(r, 'description', 600),
+      photo: col('photo') >= 0 ? photoUrl_(r[col('photo')], 800) : '',
+      link: isHttps_(link) ? link : ''
+    });
+  });
+
+  events.sort(function (a, b) { return a.date.localeCompare(b.date) || startMinutes_(a.time) - startMinutes_(b.time); });
+  return events.slice(0, MAX_EVENTS);
 }
 
 // ---------- weekly repeats ----------

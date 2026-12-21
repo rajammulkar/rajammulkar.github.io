@@ -251,7 +251,69 @@ function show(classes) {
   updateSelection();
 }
 
+// ---------- special events ----------
+
+function eventDates(ev) {
+  const o = { weekday: 'short', month: 'short', day: 'numeric' };
+  const start = fmt(parseDay(ev.date), o);
+  if (!ev.endDate || ev.endDate === ev.date) return start;
+  return start + ' to ' + fmt(parseDay(ev.endDate), o);
+}
+
+function renderEvents(events) {
+  const section = $('events-section');
+  const list = $('events');
+  if (!section || !list || !events || !events.length) return;
+  list.textContent = '';
+  events.forEach(function (ev) {
+    const card = el('article', 'event-card');
+    if (ev.photo) {
+      const img = document.createElement('img');
+      img.alt = ev.title;
+      img.loading = 'lazy';
+      if (window.SiteUI) SiteUI.trackImage(img);
+      img.src = ev.photo;
+      card.appendChild(img);
+    }
+    const body = el('div', 'event-body');
+    body.appendChild(el('h3', '', ev.title));
+    body.appendChild(el('p', 'event-when', eventDates(ev) + (ev.time ? ' \u00b7 ' + ev.time : '')));
+    if (ev.location) body.appendChild(el('p', 'event-where', ev.location));
+    if (ev.description) body.appendChild(el('p', 'event-desc', ev.description));
+    if (ev.price) body.appendChild(el('p', 'event-price', ev.price));
+    if (ev.link && /^https:\/\//i.test(ev.link)) {
+      const a = el('a', 'btn', 'Learn more');
+      a.href = ev.link;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      body.appendChild(a);
+    }
+    card.appendChild(body);
+    list.appendChild(card);
+  });
+  section.hidden = false;
+  if (window.SiteUI && SiteUI.balance) SiteUI.balance(list, { minCard: 260, maxCols: 3, gap: 20, mode: 'cards' });
+}
+
+async function loadEvents() {
+  if (isLocal && location.search.includes('demo')) {
+    const mon = startOfWeek(new Date());
+    renderEvents([
+      { title: 'Sound Bath Under the Stars', date: toIso(addDays(mon, 12)), endDate: '', time: '7:00 PM', location: 'Community Hall', price: '$30', description: 'An evening of gongs, bowls and deep rest.', photo: '', link: 'https://example.com' },
+      { title: 'Weekend Iyengar Intensive', date: toIso(addDays(mon, 19)), endDate: toIso(addDays(mon, 20)), time: '9:00 AM', location: 'Studio', price: '$120', description: 'Two days of alignment and breath work.', photo: '', link: '' }
+    ]);
+    return;
+  }
+  if (!isConfigured) return;
+  try {
+    const res = await fetch(API_URL + '?part=events');
+    const data = await res.json();
+    if (data.ok) renderEvents(data.events);
+  } catch (err) { /* section stays hidden */ }
+}
+
 async function loadClasses() {
+  loadEvents();
   if (isLocal && location.search.includes('demo')) {
     show(demoClasses());
     statusEl.textContent = 'Preview mode: these are sample classes.';
