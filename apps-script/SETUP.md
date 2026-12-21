@@ -12,7 +12,7 @@ The script can touch only this one sheet. It cannot read Drive or any other file
    - `Gallery`: `Photo | Caption | Order | Show` (Photo is a Drive share link; Caption is optional)
    - `Products`: `Product | Description | Price | Stock | Order | Show | Photo` (Stock is the number available right now; blank means sold out)
    - `Orders`: `Timestamp | OrderRef | Product | Qty | Name | Email | Phone | Notes | Status` (leave empty)
-   - `Classes`: `Class | Date | Time | Duration | Location | Spots | Price | Description | Type` (use real dates and times; Type is optional, such as Workshop or Weekly Class, and Rajam chooses the names)
+   - `Classes`: `Class | Date | Time | Duration | Location | Spots | Price | Description | Type | Repeats | Until | Skip` (use real dates and times; Type, Repeats, Until, and Skip are optional. See "Weekly classes" below.)
    - `Bookings`: `Timestamp | ClassID | Class | Date | Time | Name | Email | Spots | Notes | Phone` (leave empty)
 2. **Keep the sheet private.** Do not publish it to the web. Share it as an **Editor** with whoever will deploy the script (Part B).
 3. **Photos.** Upload each photo to Drive, open its **Share** menu, set general access to "Anyone with the link can view", and copy the link. Paste that link into `rajam_photo`, `garfield_photo`, any of the four `kombucha_photo` settings, the `Photo` column of `Practices`, or the `Photo` column of `Gallery`. The script never reads Drive; it only builds a picture link from the file ID in the link.
@@ -29,6 +29,15 @@ The script can touch only this one sheet. It cannot read Drive or any other file
 6. Copy the **Web app URL** (it ends in `/exec`) and paste it into `API_URL` in `config.js`. Push the site.
 
 "Anyone" lets the website call the script. It does not open the sheet. Visitors can see only what the script returns: public text, links, photo links, class types, upcoming classes, and spots left. The notification email and the `Bookings` tab are never returned.
+
+## Weekly classes
+
+A class that meets every week needs one row, not one per week.
+
+- **Date** is the first session. **Repeats** is `weekly`. **Until** is the last date it can happen. Each week appears as its own class with its own spots and bookings.
+- **Skip** is optional. List dates to cancel, as `2027-01-21, 2027-01-28` (year-month-day, separated by commas).
+- If **Until** is blank, the class repeats for 12 weeks after the first date. The site never lists classes more than 26 weeks ahead.
+- If a date, time, or class name changes after people have booked a week, those earlier bookings no longer match it. Email those people instead.
 
 ## Good to know
 

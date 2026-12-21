@@ -293,30 +293,94 @@ function getClasses_() {
     const rawDate = r[col('date')];
     if (!name || !rawDate) return;
 
-    const date = rawDate instanceof Date ? Utilities.formatDate(rawDate, tz, 'yyyy-MM-dd') : String(rawDate).trim();
-    if (date < today) return;
+    const firstDate = toIso_(rawDate, tz);
 
     const rawTime = r[col('time')];
     const time = rawTime instanceof Date ? Utilities.formatDate(rawTime, tz, 'h:mm a') : String(rawTime || '').trim();
-    const id = date + '|' + time + '|' + name;
     const capacity = parseInt(r[col('spots')], 10);
 
-    classes.push({
-      id: id,
-      name: name,
-      date: date,
-      time: time,
-      duration: String(r[col('duration')] || '').trim(),
-      location: String(r[col('location')] || '').trim(),
-      price: String(r[col('price')] || '').trim(),
-      description: String(r[col('description')] || '').trim(),
-      type: col('type') >= 0 ? String(r[col('type')] || '').trim().slice(0, 40) : '',
-      spotsLeft: isNaN(capacity) ? null : Math.max(0, capacity - (booked[id] || 0))
+    // One row is one class, or a weekly series when Repeats is set. Each week is its own class,
+    // with its own spots and bookings.
+    const dates = sessionDates_(firstDate, r[col('repeats')], r[col('until')], r[col('skip')], tz, today);
+    dates.forEach(function (date) {
+      if (date < today) return;
+      const id = date + '|' + time + '|' + name;
+      classes.push({
+        id: id,
+        name: name,
+        date: date,
+        time: time,
+        duration: String(r[col('duration')] || '').trim(),
+        location: String(r[col('location')] || '').trim(),
+        price: String(r[col('price')] || '').trim(),
+        description: String(r[col('description')] || '').trim(),
+        type: col('type') >= 0 ? String(r[col('type')] || '').trim().slice(0, 40) : '',
+        spotsLeft: isNaN(capacity) ? null : Math.max(0, capacity - (booked[id] || 0))
+      });
     });
   });
 
-  classes.sort(function (a, b) { return (a.date + a.time).localeCompare(b.date + b.time); });
+  classes.sort(function (a, b) {
+    return a.date.localeCompare(b.date) || startMinutes_(a.time) - startMinutes_(b.time);
+  });
   return classes;
+}
+
+// ---------- weekly repeats ----------
+
+const REPEAT_WORDS = ['weekly', 'week', 'every week', 'yes', 'y', 'true'];
+const DEFAULT_REPEAT_WEEKS = 12;     // used when Repeats is set but Until is blank
+const MAX_WEEKS_AHEAD = 26;          // never list classes more than about 6 months out
+const MAX_SESSIONS_PER_ROW = 60;
+
+// Dates (yyyy-MM-dd) for one Classes row. A plain row gives one date; a weekly row gives one per week.
+function sessionDates_(first, repeatsRaw, untilRaw, skipRaw, tz, today) {
+  const repeats = REPEAT_WORDS.indexOf(String(repeatsRaw === undefined ? '' : repeatsRaw).trim().toLowerCase()) >= 0;
+  if (!repeats || !isIso_(first)) return [first];
+
+  let until = toIso_(untilRaw, tz);
+  if (!isIso_(until)) until = addDaysIso_(first, 7 * DEFAULT_REPEAT_WEEKS);
+  if (until < first) until = first;
+  const horizon = addDaysIso_(today, 7 * MAX_WEEKS_AHEAD);
+  if (until > horizon) until = horizon;
+
+  // Skip is a list of dates in yyyy-MM-dd form, separated by commas or spaces.
+  const skips = (skipRaw instanceof Date ? [toIso_(skipRaw, tz)] : String(skipRaw || '').split(/[\s,;]+/)).filter(isIso_);
+
+  const dates = [];
+  for (let d = first, n = 0; d <= until && n < MAX_SESSIONS_PER_ROW; d = addDaysIso_(d, 7), n++) {
+    if (skips.indexOf(d) < 0) dates.push(d);
+  }
+  return dates;
+}
+
+function toIso_(value, tz) {
+  return value instanceof Date ? Utilities.formatDate(value, tz, 'yyyy-MM-dd') : String(value === undefined ? '' : value).trim();
+}
+
+function isIso_(text) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(text);
+}
+
+// Add days to a yyyy-MM-dd date without time zone or daylight saving surprises.
+function addDaysIso_(iso, days) {
+  const p = iso.split('-').map(Number);
+  const d = new Date(Date.UTC(p[0], p[1] - 1, p[2] + days));
+  const two = function (n) { return (n < 10 ? '0' : '') + n; };
+  return d.getUTCFullYear() + '-' + two(d.getUTCMonth() + 1) + '-' + two(d.getUTCDate());
+}
+
+// Minutes after midnight for the start of a time like "6 pm", "4:30 - 5:30 pm", or "18:00".
+function startMinutes_(time) {
+  const text = String(time || '').toLowerCase();
+  const m = text.match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/);
+  if (!m) return 0;
+  let hour = parseInt(m[1], 10);
+  const minute = parseInt(m[2] || '0', 10);
+  const suffix = m[3] || (text.match(/\b(am|pm)\b/) || [])[1];
+  if (suffix === 'pm' && hour < 12) hour += 12;
+  if (suffix === 'am' && hour === 12) hour = 0;
+  return hour * 60 + minute;
 }
 
 // Total spots already booked per class id (Bookings columns B and H).
