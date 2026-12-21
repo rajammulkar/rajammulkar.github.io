@@ -43,53 +43,92 @@ function render() {
   }
   statusEl.textContent = '';
 
+  // Rows that share a product name become one card with a size dropdown.
+  const groups = [];
+  const byBase = {};
   products.forEach(function (p) {
-    const soldOut = p.stock <= 0;
-    const card = el('article', 'card product' + (soldOut ? ' is-sold-out' : ''));
+    const base = p.base || p.name;
+    if (!byBase[base]) { byBase[base] = { base: base, variants: [] }; groups.push(byBase[base]); }
+    byBase[base].variants.push(p);
+  });
 
-    if (/^https:\/\//i.test(p.photo || '')) {
-      const img = el('img', 'card-photo');
-      img.src = p.photo;
-      img.alt = p.name;
-      img.loading = 'lazy';
-      img.referrerPolicy = 'no-referrer';
-      if (window.SiteUI) window.SiteUI.trackImage(img);
-      card.appendChild(img);
+  groups.forEach(function (g) {
+    const card = el('article', 'card product');
+    let current = g.variants.filter(function (v) { return v.stock > 0; })[0] || g.variants[0];
+
+    function fill() {
+      const p = current;
+      const soldOut = p.stock <= 0;
+      card.className = 'card product' + (soldOut ? ' is-sold-out' : '');
+      card.replaceChildren();
+
+      const photo = p.photo || (g.variants.filter(function (v) { return v.photo; })[0] || {}).photo || '';
+      if (/^https:\/\//i.test(photo)) {
+        const img = el('img', 'card-photo');
+        img.src = photo;
+        img.alt = g.base;
+        img.loading = 'lazy';
+        img.referrerPolicy = 'no-referrer';
+        if (window.SiteUI) window.SiteUI.trackImage(img);
+        card.appendChild(img);
+      }
+
+      card.appendChild(el('h3', '', g.base));
+
+      if (g.variants.length > 1) {
+        const pick = el('select', 'size-select');
+        pick.setAttribute('aria-label', 'Size for ' + g.base);
+        g.variants.forEach(function (v) {
+          const opt = el('option', '', (v.size || v.name) + (v.stock <= 0 ? ' (sold out)' : ''));
+          opt.value = v.name;
+          if (v === current) opt.selected = true;
+          pick.appendChild(opt);
+        });
+        pick.addEventListener('change', function () {
+          current = g.variants.filter(function (v) { return v.name === pick.value; })[0] || current;
+          fill();
+        });
+        card.appendChild(pick);
+      } else if (p.size) {
+        card.appendChild(el('p', 'size-label', p.size));
+      }
+
+      const description = p.description || (g.variants.filter(function (v) { return v.description; })[0] || {}).description;
+      if (description) card.appendChild(el('p', '', description));
+      if (p.price) card.appendChild(el('p', 'price', p.price));
+
+      const low = !soldOut && p.stock <= 5;
+      card.appendChild(el('p', 'stock' + (soldOut || low ? ' low' : ''),
+        soldOut ? 'Sold out' : (low ? 'Only ' + p.stock + ' left' : p.stock + ' in stock')));
+
+      const stepper = el('div', 'stepper');
+      const minus = el('button', 'step', '\u2212');
+      const count = el('span', 'count', String(qty[p.name] || 0));
+      const plus = el('button', 'step', '+');
+      minus.type = 'button';
+      plus.type = 'button';
+      minus.setAttribute('aria-label', 'Remove one ' + p.name);
+      plus.setAttribute('aria-label', 'Add one ' + p.name);
+      count.setAttribute('aria-live', 'polite');
+      minus.disabled = !qty[p.name];
+      plus.disabled = soldOut || (qty[p.name] || 0) >= maxFor(p);
+
+      function change(delta) {
+        const next = Math.max(0, Math.min(maxFor(p), (qty[p.name] || 0) + delta));
+        if (next) qty[p.name] = next; else delete qty[p.name];
+        count.textContent = String(next);
+        minus.disabled = !next;
+        plus.disabled = next >= maxFor(p);
+        update();
+      }
+      minus.addEventListener('click', function () { change(-1); });
+      plus.addEventListener('click', function () { change(1); });
+
+      stepper.append(minus, count, plus);
+      card.appendChild(stepper);
     }
 
-    card.appendChild(el('h3', '', p.name));
-    if (p.description) card.appendChild(el('p', '', p.description));
-    if (p.price) card.appendChild(el('p', 'price', p.price));
-
-    const low = !soldOut && p.stock <= 5;
-    card.appendChild(el('p', 'stock' + (soldOut || low ? ' low' : ''),
-      soldOut ? 'Sold out' : (low ? 'Only ' + p.stock + ' left' : p.stock + ' in stock')));
-
-    const stepper = el('div', 'stepper');
-    const minus = el('button', 'step', '\u2212');
-    const count = el('span', 'count', String(qty[p.name] || 0));
-    const plus = el('button', 'step', '+');
-    minus.type = 'button';
-    plus.type = 'button';
-    minus.setAttribute('aria-label', 'Remove one ' + p.name);
-    plus.setAttribute('aria-label', 'Add one ' + p.name);
-    count.setAttribute('aria-live', 'polite');
-    minus.disabled = !qty[p.name];
-    plus.disabled = soldOut || (qty[p.name] || 0) >= maxFor(p);
-
-    function change(delta) {
-      const next = Math.max(0, Math.min(maxFor(p), (qty[p.name] || 0) + delta));
-      if (next) qty[p.name] = next; else delete qty[p.name];
-      count.textContent = String(next);
-      minus.disabled = !next;
-      plus.disabled = next >= maxFor(p);
-      update();
-    }
-    minus.addEventListener('click', function () { change(-1); });
-    plus.addEventListener('click', function () { change(1); });
-
-    stepper.append(minus, count, plus);
-    card.appendChild(stepper);
+    fill();
     productsEl.appendChild(card);
   });
   if (window.SiteUI) window.SiteUI.balance(productsEl, { minCard: 250, maxCols: 4, gap: 20, mode: 'cards' });
@@ -159,7 +198,8 @@ function demoProducts() {
   return [
     { name: 'Ginger Lemon', description: 'Sample product for previewing the page.', price: '$6', stock: 12, photo: '' },
     { name: 'Hibiscus Rose', description: 'Sample product for previewing the page.', price: '$6', stock: 3, photo: '' },
-    { name: 'Mango Turmeric', description: 'Sample product for previewing the page.', price: '$7', stock: 0, photo: '' }
+    { name: 'Mango Turmeric 330 ml', base: 'Mango Turmeric', size: '330 ml', description: 'Sample with sizes.', price: '$5', stock: 8, photo: '' },
+    { name: 'Mango Turmeric 500 ml', base: 'Mango Turmeric', size: '500 ml', description: 'Sample with sizes.', price: '$7', stock: 0, photo: '' }
   ];
 }
 

@@ -517,9 +517,12 @@ function readProducts_() {
     if (isHidden_(r[col('show')])) return;
     const stock = parseInt(r[col('stock')], 10);
     const order = parseFloat(r[col('order')]);
+    const size = col('size') >= 0 ? String(r[col('size')] || '').trim().slice(0, 40) : '';
     items.push({
       row: i + 2,
-      name: name,
+      base: name,
+      size: size,
+      name: size ? name + ' ' + size : name,
       description: String(r[col('description')] || '').trim(),
       price: String(r[col('price')] || '').trim(),
       stock: isNaN(stock) ? 0 : Math.max(0, stock),
@@ -534,7 +537,7 @@ function readProducts_() {
 // Public fields only. Never changes between page loads without Rajam editing the sheet or an order.
 function getProducts_() {
   return readProducts_().items.map(function (p) {
-    return { name: p.name, description: p.description, price: p.price, stock: p.stock, photo: p.photo };
+    return { name: p.name, base: p.base, size: p.size, description: p.description, price: p.price, stock: p.stock, photo: p.photo };
   });
 }
 

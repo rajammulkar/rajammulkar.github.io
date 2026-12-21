@@ -10,7 +10,7 @@ The script can touch only this one sheet. It cannot read Drive or any other file
    - `Site`: `Setting | Value`, one row per setting: headline, eyebrow, intro, banner_title, banner_subtitle, rajam_photo, podcast_text, podcast_url, youtube_url, instagram_url, kombucha_text, kombucha_url, fizzy_karma_logo, garfield_text, garfield_photo, garfield_instagram_url, contact_email, notification_email, whatsapp_number, whatsapp_group_url, whatsapp_community_url
    - `Practices`: `Title | Description | Order | Show | Photo` (Show: yes or no, where blank counts as yes and no, n, or false hides the row; Photo is optional, a Drive share link)
    - `Gallery`: `Photo | Caption | Order | Show` (Photo is a Drive share link; Caption is optional)
-   - `Products`: `Product | Description | Price | Stock | Order | Show | Photo` (Stock is the number available right now; blank means sold out)
+   - `Products`: `Product | Size | Description | Price | Stock | Order | Show | Photo` (Stock is the number available right now; blank means sold out). For several bottle sizes, add one row per size with the same Product name and a Size such as `330 ml`. The site shows one card with a size dropdown, and each size has its own price and stock. `Size` can be left blank for a single-size product.
    - `Orders`: `Timestamp | OrderRef | Product | Qty | Name | Email | Phone | Notes | Status` (leave empty)
    - `Classes`: `Class | Date | Time | Duration | Location | Spots | Price | Description | Type | Repeats | Until | Skip` (use real dates and times; Type, Repeats, Until, and Skip are optional. See "Weekly classes" below.)
    - `Bookings`: `Timestamp | ClassID | Class | Date | Time | Name | Email | Spots | Notes | Phone` (leave empty)
