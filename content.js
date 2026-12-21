@@ -119,7 +119,8 @@
       'podcast_text', 'kombucha_text', 'garfield_text'].forEach(function (k) {
       if (site[k]) setText(k, site[k]);
     });
-    ['podcast_url', 'youtube_url', 'instagram_url', 'kombucha_url', 'garfield_instagram_url'].forEach(function (k) {
+    ['podcast_url', 'youtube_url', 'instagram_url', 'kombucha_url', 'garfield_instagram_url',
+      'whatsapp_group_url', 'whatsapp_community_url'].forEach(function (k) {
       if (site[k]) setLinks(k, site[k]);
     });
     document.querySelectorAll('[data-href="contact_email"]').forEach(function (a) {

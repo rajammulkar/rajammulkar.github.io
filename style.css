@@ -401,3 +401,6 @@ img.badge { object-fit: cover; transform: none; box-shadow: 0 4px 18px rgba(60, 
 /* Class-type cards: balanced rows, centered, never a lone card in the last row */
 .grid.four.balanced { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.25rem; }
 .grid.four.balanced .card { flex: 0 0 calc((100% - (var(--cols, 4) - 1) * 1.25rem) / var(--cols, 4)); }
+
+/* Community buttons in the Connect section */
+.cta-community { margin-bottom: 1rem; }
