@@ -260,20 +260,17 @@ footer p { margin: 0; }
 
 /* Weekly schedule */
 .schedule-title { margin: 0 0 1rem; }
-.events { display: flex; flex-direction: column; gap: 16px; }
-.event-card { background: #fff; border: 1px solid #e6e1d8; border-radius: 14px; overflow: hidden; display: flex; flex-direction: row; align-items: stretch; }
-.event-card img { width: 120px; flex: 0 0 120px; min-height: 100px; object-fit: cover; display: block; }
-.event-more summary { cursor: pointer; font-weight: 600; font-size: 0.95rem; }
-.event-more .event-desc { margin-top: 0.4rem; color: #444; }
-@media (max-width: 600px) { .event-card { flex-direction: column; } .event-card img { width: 100%; flex: none; aspect-ratio: 16 / 9; min-height: 0; } }
-.event-body { padding: 1rem 1.1rem 1.2rem; display: flex; flex-direction: column; gap: 0.35rem; flex: 1; align-items: flex-start; }
-.event-body h3 { margin: 0; font-size: 1.2rem; }
-.event-body p { margin: 0; }
-.event-desc { white-space: pre-line; }
-.event-when { color: var(--red); font-weight: 600; }
-.event-where, .event-price { color: #555; font-size: 0.95rem; }
-.event-price { font-weight: 600; color: #111; }
-.event-body .btn { margin-top: auto; }
+.events { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.events .event-row:last-child:nth-child(odd) { grid-column: 1 / -1; }
+@media (max-width: 600px) { .events { grid-template-columns: 1fr; } }
+.event-row { background: #fff; border: 1px solid #e6e1d8; border-radius: 12px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.event-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.3rem 0.9rem; }
+.event-head .event-when { color: var(--red); font-weight: 600; }
+.event-title { font-weight: 600; font-size: 1.1rem; }
+a.event-title { color: var(--black); text-decoration: underline; text-decoration-color: var(--red); text-underline-offset: 3px; }
+a.event-title:hover { color: var(--red); }
+.event-whenbox { display: flex; flex-direction: column; color: var(--red); font-weight: 600; }
+.event-time { font-weight: 500; }
 .week-nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
 .week-nav h2 { margin: 0; font-size: clamp(1.3rem, 3vw, 1.8rem); text-align: center; flex: 1; }
 .week-nav .btn { cursor: pointer; font: inherit; font-weight: 600; background: transparent; }
@@ -551,3 +548,5 @@ img.is-broken { color: transparent; background: #e4dfd9 url(icon.svg) center / 3
 
 /* The Fizzy Karma logo frame: white, with the logo centered and as large as it fits */
 .split .photo.brand.has-logo img.brand-logo { max-width: 86%; max-height: 90%; }
+#events-section { max-width: 84rem; padding-bottom: 1rem; }
+.event-row { padding: 1.3rem 1.5rem; }

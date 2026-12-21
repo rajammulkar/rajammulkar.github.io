@@ -266,36 +266,23 @@ function renderEvents(events) {
   if (!section || !list || !events || !events.length) return;
   list.textContent = '';
   events.forEach(function (ev) {
-    const card = el('article', 'event-card');
-    if (ev.photo) {
-      const img = document.createElement('img');
-      img.alt = ev.title;
-      img.loading = 'lazy';
-      if (window.SiteUI) SiteUI.trackImage(img);
-      img.src = ev.photo;
-      card.appendChild(img);
-    }
-    const body = el('div', 'event-body');
-    body.appendChild(el('h3', '', ev.title));
-    body.appendChild(el('p', 'event-when', eventDates(ev)));
-    String(ev.time || '').split('\n').filter(Boolean).forEach(function (t) { body.appendChild(el('p', 'event-when event-time', t)); });
-    if (ev.location) body.appendChild(el('p', 'event-where', ev.location));
-    if (ev.description) {
-      const more = el('details', 'event-more');
-      more.appendChild(el('summary', '', 'Details'));
-      more.appendChild(el('p', 'event-desc', ev.description));
-      body.appendChild(more);
-    }
-    if (ev.price) body.appendChild(el('p', 'event-price', ev.price));
+    const item = el('li', 'event-row');
+    const head = el('div', 'event-head');
     if (ev.link && /^https:\/\//i.test(ev.link)) {
-      const a = el('a', 'btn', 'Learn more');
+      const a = el('a', 'event-title', ev.title);
       a.href = ev.link;
       a.target = '_blank';
       a.rel = 'noopener noreferrer';
-      body.appendChild(a);
+      head.appendChild(a);
+    } else {
+      head.appendChild(el('span', 'event-title', ev.title));
     }
-    card.appendChild(body);
-    list.appendChild(card);
+    head.appendChild(el('span', 'event-when', eventDates(ev)));
+    item.appendChild(head);
+    const when = el('div', 'event-whenbox');
+    String(ev.time || '').split('\n').filter(Boolean).forEach(function (t) { when.appendChild(el('span', 'event-time', t)); });
+    if (when.children.length) item.appendChild(when);
+    list.appendChild(item);
   });
   section.hidden = false;
 }
@@ -304,8 +291,8 @@ async function loadEvents() {
   if (isLocal && location.search.includes('demo')) {
     const mon = startOfWeek(new Date());
     renderEvents([
-      { title: 'Sound Bath Under the Stars', date: toIso(addDays(mon, 12)), endDate: '', time: '7:00 PM', location: 'Community Hall', price: '$30', description: 'An evening of gongs, bowls and deep rest.', photo: '', link: 'https://example.com' },
-      { title: 'Weekend Iyengar Intensive', date: toIso(addDays(mon, 19)), endDate: toIso(addDays(mon, 20)), time: '9:00 AM', location: 'Studio', price: '$120', description: 'Two days of alignment and breath work.', photo: '', link: '' }
+      { title: 'Sound Bath Under the Stars', date: toIso(addDays(mon, 12)), endDate: '', time: '7:00 PM EST\n4:00 PM PST', link: 'https://example.com' },
+      { title: 'Weekend Iyengar Intensive', date: toIso(addDays(mon, 19)), endDate: toIso(addDays(mon, 20)), time: '9:00 AM', link: '' }
     ]);
     return;
   }
