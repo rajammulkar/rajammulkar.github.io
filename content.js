@@ -105,10 +105,16 @@
   // The first four gallery photos replace the placeholder tiles on the homepage.
   function renderPreview(list) {
     const strip = document.getElementById('gallery-preview');
-    if (!strip || !list || !list.length) return;
+    const section = document.getElementById('moments');
+    if (!strip || !section) return;
+
+    // Show the section only when there are at least 3 photos, and never more than 4.
+    const photos = (Array.isArray(list) ? list : []).filter(function (g) { return /^https:\/\//i.test(g.thumb || ''); }).slice(0, 4);
+    section.hidden = photos.length < 3;
+    if (section.hidden) { strip.replaceChildren(); return; }
+    strip.style.setProperty('--n', String(photos.length));
     strip.replaceChildren();
-    list.slice(0, 4).forEach(function (g) {
-      if (!/^https:\/\//i.test(g.thumb || '')) return;
+    photos.forEach(function (g) {
       const a = document.createElement('a');
       a.className = 'tile';
       a.href = 'gallery.html';
@@ -138,10 +144,10 @@
     });
     setPhoto('rajam_photo', site.rajam_photo_url, 'Rajam Mulkar');
     setPhoto('garfield_photo', site.garfield_photo_url, 'Garfield the cat');
-    setPhoto('kombucha_photo', site.kombucha_photo_url, 'Fizzy Karma Kombucha');
-    setPhoto('kombucha_photo_2', site.kombucha_photo_2_url, 'Fizzy Karma Kombucha');
-    setPhoto('kombucha_photo_3', site.kombucha_photo_3_url, 'Fizzy Karma Kombucha');
-    setPhoto('kombucha_photo_4', site.kombucha_photo_4_url, 'Fizzy Karma Kombucha');
+    setPhoto('kombucha_photo', site.kombucha_photo_url, 'Fizzy Karma');
+    setPhoto('kombucha_photo_2', site.kombucha_photo_2_url, 'Fizzy Karma');
+    setPhoto('kombucha_photo_3', site.kombucha_photo_3_url, 'Fizzy Karma');
+    setPhoto('kombucha_photo_4', site.kombucha_photo_4_url, 'Fizzy Karma');
     renderPractices(data.practices);
     renderPreview(data.gallery);
   }

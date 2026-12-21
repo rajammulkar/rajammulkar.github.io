@@ -435,3 +435,7 @@ img.badge { object-fit: cover; transform: none; box-shadow: 0 4px 18px rgba(60, 
 .content-loading [data-photo], .content-loading #gallery-preview .placeholder { color: transparent; animation: shimmer 1.4s ease-in-out infinite; }
 @keyframes shimmer { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .content-loading [data-photo], .content-loading #gallery-preview .placeholder { animation: none; } }
+
+/* Moments strip: one row of 3 or 4 equal photos, two per row on phones */
+#gallery-preview { grid-template-columns: repeat(var(--n, 4), 1fr); }
+@media (max-width: 720px) { #gallery-preview { grid-template-columns: repeat(2, 1fr); } }
