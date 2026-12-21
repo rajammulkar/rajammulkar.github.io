@@ -246,7 +246,7 @@ function readPractices_() {
     items.push({
       title: title,
       description: String(r[col('description')] || '').trim(),
-      photo: photoUrl_(r[[col('photo'), col('image'), col('picture')].filter(function (i) { return i >= 0; })[0]], 800),
+      photo: eventPhoto_(r[[col('photo'), col('image'), col('picture')].filter(function (i) { return i >= 0; })[0]]),
       order: isNaN(order) ? 1000 + i : order
     });
   });
@@ -362,6 +362,14 @@ function getClasses_() {
 }
 
 // ---------- special events ----------
+
+// A Drive share link becomes a fast direct link. Any other https link is used as is.
+function eventPhoto_(value) {
+  const v = String(value === undefined ? '' : value).trim();
+  const drive = photoUrl_(v, 800);
+  if (drive) return drive;
+  return isHttps_(v) && v.length <= 600 ? v : '';
+}
 
 // Events tab: Title | Date | End Date | Time | Location | Price | Description | Photo | Link | Show
 // Past events are dropped. An event is past once its last day (End Date, or Date) is before today.

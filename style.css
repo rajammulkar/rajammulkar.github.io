@@ -260,9 +260,12 @@ footer p { margin: 0; }
 
 /* Weekly schedule */
 .schedule-title { margin: 0 0 1rem; }
-.events { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
-.event-card { background: #fff; border: 1px solid #e6e1d8; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
-.event-card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+.events { display: flex; flex-direction: column; gap: 16px; }
+.event-card { background: #fff; border: 1px solid #e6e1d8; border-radius: 14px; overflow: hidden; display: flex; flex-direction: row; align-items: stretch; }
+.event-card img { width: 220px; flex: 0 0 220px; min-height: 150px; object-fit: cover; display: block; }
+.event-more summary { cursor: pointer; font-weight: 600; font-size: 0.95rem; }
+.event-more .event-desc { margin-top: 0.4rem; color: #444; }
+@media (max-width: 600px) { .event-card { flex-direction: column; } .event-card img { width: 100%; flex: none; aspect-ratio: 16 / 9; min-height: 0; } }
 .event-body { padding: 1rem 1.1rem 1.2rem; display: flex; flex-direction: column; gap: 0.35rem; flex: 1; align-items: flex-start; }
 .event-body h3 { margin: 0; font-size: 1.2rem; }
 .event-body p { margin: 0; }

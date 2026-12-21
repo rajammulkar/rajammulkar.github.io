@@ -280,7 +280,12 @@ function renderEvents(events) {
     body.appendChild(el('p', 'event-when', eventDates(ev)));
     String(ev.time || '').split('\n').filter(Boolean).forEach(function (t) { body.appendChild(el('p', 'event-when event-time', t)); });
     if (ev.location) body.appendChild(el('p', 'event-where', ev.location));
-    if (ev.description) body.appendChild(el('p', 'event-desc', ev.description));
+    if (ev.description) {
+      const more = el('details', 'event-more');
+      more.appendChild(el('summary', '', 'Details'));
+      more.appendChild(el('p', 'event-desc', ev.description));
+      body.appendChild(more);
+    }
     if (ev.price) body.appendChild(el('p', 'event-price', ev.price));
     if (ev.link && /^https:\/\//i.test(ev.link)) {
       const a = el('a', 'btn', 'Learn more');
@@ -293,7 +298,6 @@ function renderEvents(events) {
     list.appendChild(card);
   });
   section.hidden = false;
-  if (window.SiteUI && SiteUI.balance) SiteUI.balance(list, { minCard: 260, maxCols: 3, gap: 20, mode: 'cards' });
 }
 
 async function loadEvents() {

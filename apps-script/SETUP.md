@@ -37,7 +37,7 @@ The **Events** tab feeds the "Special Events" section above the weekly classes. 
 
 - **Title** and **Date** (year-month-day, such as `2027-02-14`) are required. **End Date** is for multi-day events.
 - **Time** is free text, such as `7:00 PM` or `9 AM to 5 PM`. For several times or time zones, put each on its own line in the cell (Cmd+Enter in Google Sheets, or separate them with `;`), for example `4 pm - 6 pm PST` then `7 pm - 9 pm EST`. Each shows on its own line. **Price** is free text, such as `$30`.
-- **Photo** is a Drive share link ("Anyone with the link can view"). **Link** is an optional `https://` page; it shows a "Learn more" button.
+- **Photo** is a Drive share link ("Anyone with the link can view"), or any `https://` link straight to a picture. **Link** is an optional `https://` page; it shows a "Learn more" button.
 - **Show** set to `no` hides a row. Past events disappear on their own. If nothing is upcoming, the section is hidden. The site shows up to 12 events, soonest first.
 
 ## Weekly classes
