@@ -553,3 +553,6 @@ img.is-broken { color: transparent; background: #e4dfd9 url(icon.svg) center / 3
 #schedule-section { max-width: 84rem; }
 .size-select { font: inherit; padding: 0.45rem 0.7rem; border: 1px solid #cfc8bd; border-radius: 8px; background: #fff; margin: 0.2rem 0 0.4rem; max-width: 100%; }
 .size-label { color: #555; font-weight: 600; margin: 0 0 0.3rem; }
+.hero.compact { padding-bottom: 2rem; }
+.hero.compact + .section:has(#products) { padding-top: 1.5rem; }
+.section:has(#products) .status:empty { display: none; }
