@@ -564,3 +564,4 @@ img.is-broken { color: transparent; background: #e4dfd9 url(icon.svg) center / 3
 .product-section .products { margin-top: 1rem; }
 .products.balanced .card { max-width: 22rem; }
 .products.balanced:has(> .card:only-child) { justify-content: flex-start; }
+.card.product .card-photo { aspect-ratio: 1 / 1; object-fit: contain; background-color: #f4f1ed; }
