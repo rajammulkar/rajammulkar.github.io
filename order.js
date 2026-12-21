@@ -1,0 +1,232 @@
+// Kombucha ordering. Products and stock come from Rajam's Google Sheet (the Products tab).
+const API_URL = (window.SITE_CONFIG || {}).API_URL || 'PASTE_WEB_APP_URL_HERE';
+const isConfigured = !API_URL.startsWith('PASTE_');
+const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname);
+const MAX_QTY = 12;
+
+const $ = function (id) { return document.getElementById(id); };
+const statusEl = $('status');
+const productsEl = $('products');
+const formSection = $('form-section');
+const form = $('order-form');
+const messageEl = $('form-message');
+const submitBtn = $('submit');
+const orderList = $('order-list');
+const totalEl = $('order-total');
+const tray = $('tray');
+const trayText = $('tray-text');
+
+let products = [];
+let formInView = false;
+const qty = {};   // product name -> quantity chosen
+
+// All sheet and visitor text is inserted with textContent, never innerHTML.
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function maxFor(p) { return Math.min(p.stock, MAX_QTY); }
+
+function render() {
+  productsEl.replaceChildren();
+
+  if (!products.length) {
+    statusEl.textContent = isConfigured
+      ? 'No kombucha is available to order right now. Please check back soon.'
+      : 'Online ordering opens soon. Please check back.';
+    update();
+    return;
+  }
+  statusEl.textContent = '';
+
+  products.forEach(function (p) {
+    const soldOut = p.stock <= 0;
+    const card = el('article', 'card product' + (soldOut ? ' is-sold-out' : ''));
+
+    if (/^https:\/\//i.test(p.photo || '')) {
+      const img = el('img', 'card-photo');
+      img.src = p.photo;
+      img.alt = p.name;
+      img.loading = 'lazy';
+      img.referrerPolicy = 'no-referrer';
+      card.appendChild(img);
+    } else {
+      card.appendChild(el('div', 'card-photo placeholder', 'Photo coming soon'));
+    }
+
+    card.appendChild(el('h3', '', p.name));
+    if (p.description) card.appendChild(el('p', '', p.description));
+    if (p.price) card.appendChild(el('p', 'price', p.price));
+
+    const low = !soldOut && p.stock <= 5;
+    card.appendChild(el('p', 'stock' + (soldOut || low ? ' low' : ''),
+      soldOut ? 'Sold out' : (low ? 'Only ' + p.stock + ' left' : p.stock + ' in stock')));
+
+    const stepper = el('div', 'stepper');
+    const minus = el('button', 'step', '\u2212');
+    const count = el('span', 'count', String(qty[p.name] || 0));
+    const plus = el('button', 'step', '+');
+    minus.type = 'button';
+    plus.type = 'button';
+    minus.setAttribute('aria-label', 'Remove one ' + p.name);
+    plus.setAttribute('aria-label', 'Add one ' + p.name);
+    count.setAttribute('aria-live', 'polite');
+    minus.disabled = !qty[p.name];
+    plus.disabled = soldOut || (qty[p.name] || 0) >= maxFor(p);
+
+    function change(delta) {
+      const next = Math.max(0, Math.min(maxFor(p), (qty[p.name] || 0) + delta));
+      if (next) qty[p.name] = next; else delete qty[p.name];
+      count.textContent = String(next);
+      minus.disabled = !next;
+      plus.disabled = next >= maxFor(p);
+      update();
+    }
+    minus.addEventListener('click', function () { change(-1); });
+    plus.addEventListener('click', function () { change(1); });
+
+    stepper.append(minus, count, plus);
+    card.appendChild(stepper);
+    productsEl.appendChild(card);
+  });
+  update();
+}
+
+// Keep the order summary and floating bar in step with the quantities.
+function update() {
+  // Drop anything that is no longer sold or has less stock than chosen.
+  Object.keys(qty).forEach(function (name) {
+    const p = products.find(function (x) { return x.name === name; });
+    if (!p || p.stock <= 0) delete qty[name];
+    else if (qty[name] > maxFor(p)) qty[name] = maxFor(p);
+  });
+
+  const chosen = products.filter(function (p) { return qty[p.name]; });
+  const items = chosen.reduce(function (n, p) { return n + qty[p.name]; }, 0);
+
+  orderList.replaceChildren();
+  chosen.forEach(function (p) {
+    const li = el('li', '');
+    li.appendChild(el('span', '', qty[p.name] + ' \u00D7 ' + p.name + (p.price ? ' (' + p.price + ')' : '')));
+    orderList.appendChild(li);
+  });
+
+  // Estimated total only when every chosen price is a plain number such as "$6" or "6.50".
+  const prices = chosen.map(function (p) { const m = p.price.match(/(\d+(?:\.\d+)?)/); return m ? parseFloat(m[1]) : NaN; });
+  if (chosen.length && prices.every(function (x) { return !isNaN(x); })) {
+    const sum = chosen.reduce(function (t, p, i) { return t + prices[i] * qty[p.name]; }, 0);
+    const symbol = (chosen[0].price.match(/^[^\d]*/) || [''])[0].trim();
+    totalEl.textContent = 'Estimated total: ' + symbol + sum.toFixed(2) + '. Rajam will confirm the final amount.';
+  } else {
+    totalEl.textContent = chosen.length ? 'Rajam will confirm the final amount.' : '';
+  }
+
+  const label = items + ' item' + (items === 1 ? '' : 's') + ' in your order';
+  trayText.textContent = label;
+  formSection.hidden = items === 0;
+  tray.hidden = items === 0 || formInView;
+}
+
+if ('IntersectionObserver' in window) {
+  new IntersectionObserver(function (entries) {
+    formInView = entries[0].isIntersecting;
+    tray.hidden = formSection.hidden || formInView;
+  }, { threshold: 0.15 }).observe(formSection);
+}
+
+$('tray-go').addEventListener('click', function () {
+  formSection.scrollIntoView({ behavior: 'smooth' });
+  $('name').focus({ preventScroll: true });
+});
+
+// Sample products so the page can be previewed on this computer with ?demo.
+function demoProducts() {
+  return [
+    { name: 'Ginger Lemon', description: 'Sample product for previewing the page.', price: '$6', stock: 12, photo: '' },
+    { name: 'Hibiscus Rose', description: 'Sample product for previewing the page.', price: '$6', stock: 3, photo: '' },
+    { name: 'Mango Turmeric', description: 'Sample product for previewing the page.', price: '$7', stock: 0, photo: '' }
+  ];
+}
+
+async function load() {
+  if (isLocal && location.search.includes('demo')) {
+    products = demoProducts();
+    render();
+    statusEl.textContent = 'Preview mode: these are sample products.';
+    return;
+  }
+  if (!isConfigured) { render(); return; }
+  try {
+    const res = await fetch(API_URL);
+    const data = await res.json();
+    if (!data.ok) throw new Error('bad response');
+    products = data.products || [];
+    render();
+  } catch (err) {
+    statusEl.textContent = 'We could not load the kombucha. Please refresh the page or try again later.';
+  }
+}
+
+form.addEventListener('submit', async function (e) {
+  e.preventDefault();
+  messageEl.className = 'form-message';
+
+  const items = Object.keys(qty).map(function (name) { return { product: name, qty: qty[name] }; });
+  const payload = {
+    type: 'order',
+    items: items,
+    name: form.name.value.trim(),
+    email: form.email.value.trim(),
+    phone: form.phone.value.trim(),
+    notes: form.notes.value.trim(),
+    website: form.website.value
+  };
+
+  if (!items.length) {
+    messageEl.textContent = 'Please choose at least one item.';
+    messageEl.classList.add('error');
+    return;
+  }
+  if (!payload.name || !payload.email || !form.email.checkValidity()) {
+    messageEl.textContent = 'Please enter your name and a valid email address.';
+    messageEl.classList.add('error');
+    return;
+  }
+  if (!isConfigured || (isLocal && location.search.includes('demo'))) {
+    messageEl.textContent = 'Preview mode: nothing was sent.';
+    return;
+  }
+
+  submitBtn.disabled = true;
+  messageEl.textContent = 'Sending...';
+  try {
+    // text/plain avoids a browser preflight request, which Apps Script does not answer.
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || 'failed');
+    form.reset();
+    Object.keys(qty).forEach(function (k) { delete qty[k]; });
+    render();
+    const done = $('done');
+    done.textContent = 'Thank you. Your order' + (data.ref ? ' (' + data.ref + ')' : '') + ' is in, and Rajam will confirm by email.';
+    done.hidden = false;
+    done.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    load();
+  } catch (err) {
+    messageEl.textContent = (err && err.message && err.message !== 'failed' && err.message !== 'Failed to fetch')
+      ? err.message
+      : 'We could not send your order. Please try again.';
+    messageEl.classList.add('error');
+  } finally {
+    submitBtn.disabled = false;
+  }
+});
+
+load();

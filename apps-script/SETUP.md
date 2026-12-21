@@ -7,12 +7,15 @@ The script can touch only this one sheet. It cannot read Drive or any other file
 ## Part A: Rajam (about 10 minutes)
 
 1. **The sheet** has these tabs, with these exact header rows (row 1):
-   - `Site`: `Setting | Value`, one row per setting: headline, eyebrow, intro, banner_title, banner_subtitle, rajam_photo, podcast_text, podcast_url, youtube_url, instagram_url, kombucha_text, kombucha_url, garfield_text, garfield_photo, garfield_instagram_url, contact_email, notification_email
-   - `Practices`: `Title | Description | Order | Show` (Show: yes or no)
+   - `Site`: `Setting | Value`, one row per setting: headline, eyebrow, intro, banner_title, banner_subtitle, rajam_photo, podcast_text, podcast_url, youtube_url, instagram_url, kombucha_text, kombucha_url, kombucha_photo, kombucha_photo_2, kombucha_photo_3, kombucha_photo_4, garfield_text, garfield_photo, garfield_instagram_url, contact_email, notification_email
+   - `Practices`: `Title | Description | Order | Show | Photo` (Show: yes or no; Photo is optional, a Drive share link)
+   - `Gallery`: `Photo | Caption | Order | Show` (Photo is a Drive share link; Caption is optional)
+   - `Products`: `Product | Description | Price | Stock | Order | Show | Photo` (Stock is the number available right now; blank means sold out)
+   - `Orders`: `Timestamp | OrderRef | Product | Qty | Name | Email | Phone | Notes | Status` (leave empty)
    - `Classes`: `Class | Date | Time | Duration | Location | Spots | Price | Description` (use real dates and times)
-   - `Bookings`: `Timestamp | ClassID | Class | Date | Time | Name | Email | Spots | Notes` (leave empty)
+   - `Bookings`: `Timestamp | ClassID | Class | Date | Time | Name | Email | Spots | Notes | Phone` (leave empty)
 2. **Keep the sheet private.** Do not publish it to the web. Share it as an **Editor** with whoever will deploy the script (Part B).
-3. **Photos.** Upload each photo to Drive, open its **Share** menu, set general access to "Anyone with the link can view", and copy the link. Paste that link into `rajam_photo` or `garfield_photo`. The script never reads Drive; it only builds a picture link from the file ID in the link.
+3. **Photos.** Upload each photo to Drive, open its **Share** menu, set general access to "Anyone with the link can view", and copy the link. Paste that link into `rajam_photo`, `garfield_photo`, any of the four `kombucha_photo` settings, the `Photo` column of `Practices`, or the `Photo` column of `Gallery`. The script never reads Drive; it only builds a picture link from the file ID in the link.
 4. **`notification_email`** is where booking emails go. If it is blank, bookings are still saved to the `Bookings` tab, but no email is sent.
 
 ## Part B: whoever deploys (one time)

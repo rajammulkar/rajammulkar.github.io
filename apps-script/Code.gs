@@ -10,6 +10,12 @@
 
 const SITE_SHEET = 'Site';
 const PRACTICES_SHEET = 'Practices';
+const GALLERY_SHEET = 'Gallery';
+const PRODUCTS_SHEET = 'Products';
+const ORDERS_SHEET = 'Orders';
+const MAX_QTY_PER_ITEM = 12;
+const MAX_ITEMS_PER_ORDER = 10;
+const MAX_GALLERY_PHOTOS = 60;
 const CLASSES_SHEET = 'Classes';
 const BOOKINGS_SHEET = 'Bookings';
 
@@ -17,6 +23,7 @@ const MAX_SPOTS_PER_BOOKING = 4;
 const MAX_CLASSES_PER_BOOKING = 10;
 const CACHE_SECONDS = 300;
 const EMAIL_RE = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
+const PHONE_RE = /^[0-9+()\-.\s]{7,30}$/;
 
 // Only these Site settings are ever sent to the website.
 // Anything else in the sheet (notification_email, notes) stays private.
@@ -27,7 +34,7 @@ const PUBLIC_TEXT_KEYS = [
 const PUBLIC_URL_KEYS = [
   'podcast_url', 'youtube_url', 'instagram_url', 'kombucha_url', 'garfield_instagram_url'
 ];
-const PHOTO_KEYS = ['rajam_photo', 'garfield_photo'];
+const PHOTO_KEYS = ['rajam_photo', 'garfield_photo', 'kombucha_photo', 'kombucha_photo_2', 'kombucha_photo_3', 'kombucha_photo_4'];
 
 function ss_() {
   return SpreadsheetApp.getActiveSpreadsheet();
@@ -37,7 +44,7 @@ function ss_() {
 function doGet() {
   try {
     const content = getContent_();
-    return json_({ ok: true, site: content.site, practices: content.practices, classes: getClasses_() });
+    return json_({ ok: true, site: content.site, practices: content.practices, gallery: content.gallery, classes: getClasses_(), products: getProducts_() });
   } catch (err) {
     // The real error goes to the private Executions log, never to the website.
     console.error(String(err && err.stack || err));
@@ -68,8 +75,12 @@ function doPost(e) {
     // Honeypot: real visitors leave this hidden field empty.
     if (data.website) return json_({ ok: true });
 
+    // Kombucha orders use the same endpoint; class bookings continue below.
+    if (data.type === 'order') return handleOrder_(data);
+
     const name = clean_(data.name, 100);
     const email = clean_(data.email, 150);
+    const phone = clean_(data.phone, 30);
     const notes = clean_(data.notes, 500);
     const spots = parseInt(data.spots, 10);
 
@@ -80,6 +91,9 @@ function doPost(e) {
 
     if (!name) return json_({ ok: false, error: 'Please enter your name.' });
     if (!EMAIL_RE.test(email)) return json_({ ok: false, error: 'Please enter a valid email address.' });
+    if (!PHONE_RE.test(phone) || phone.replace(/\D/g, '').length < 7) {
+      return json_({ ok: false, error: 'Please enter a valid phone number.' });
+    }
     if (!(spots >= 1 && spots <= MAX_SPOTS_PER_BOOKING)) {
       return json_({ ok: false, error: 'Please choose between 1 and ' + MAX_SPOTS_PER_BOOKING + ' spots.' });
     }
@@ -105,9 +119,9 @@ function doPost(e) {
     const sheet = ss_().getSheetByName(BOOKINGS_SHEET);
     const newRows = chosen.map(function (cls) {
       return [now, cls.id, safeCell_(cls.name), cls.date, cls.time,
-        safeCell_(name), safeCell_(email), spots, safeCell_(notes)];
+        safeCell_(name), safeCell_(email), spots, safeCell_(notes), safeCell_(phone)];
     });
-    sheet.getRange(sheet.getLastRow() + 1, 1, newRows.length, 9).setValues(newRows);
+    sheet.getRange(sheet.getLastRow() + 1, 1, newRows.length, 10).setValues(newRows);
 
     // The booking is already saved above. The email is skipped if notification_email is not set.
     const to = notificationEmail_();
@@ -118,11 +132,12 @@ function doPost(e) {
       body: [
         'Name: ' + name,
         'Email: ' + email,
+        'Phone: ' + phone,
         'Spots per class: ' + spots,
         'Notes: ' + (notes || '(none)'),
         '',
         'Classes:'
-      ].concat(chosen.map(function (c) { return '- ' + c.name + ', ' + c.date + ' ' + c.time; })).join('\n')
+      ].concat(chosen.map(classDetails_)).join('\n')
     });
 
     return json_({ ok: true });
@@ -138,7 +153,7 @@ function doPost(e) {
 // Site text, links, photo URLs, and class types. Cached for a few minutes.
 function getContent_() {
   const cache = CacheService.getScriptCache();
-  const hit = cache.get('content');
+  const hit = cache.get('content-v2');
   if (hit) return JSON.parse(hit);
 
   const settings = readSettings_();
@@ -157,8 +172,8 @@ function getContent_() {
     if (url) site[k + '_url'] = url;
   });
 
-  const content = { site: site, practices: readPractices_() };
-  cache.put('content', JSON.stringify(content), CACHE_SECONDS);
+  const content = { site: site, practices: readPractices_(), gallery: readGallery_() };
+  cache.put('content-v2', JSON.stringify(content), CACHE_SECONDS);
   return content;
 }
 
@@ -193,19 +208,50 @@ function readPractices_() {
     items.push({
       title: title,
       description: String(r[col('description')] || '').trim(),
+      photo: col('photo') >= 0 ? photoUrl_(r[col('photo')], 800) : '',
       order: isNaN(order) ? 1000 + i : order
     });
   });
   items.sort(function (a, b) { return a.order - b.order; });
-  return items.map(function (p) { return { title: p.title, description: p.description }; });
+  return items.map(function (p) { return { title: p.title, description: p.description, photo: p.photo }; });
+}
+
+// Gallery tab: Photo | Caption | Order | Show. Photo is a Drive share link.
+function readGallery_() {
+  const sheet = ss_().getSheetByName(GALLERY_SHEET);
+  if (!sheet) return [];
+  const rows = sheet.getDataRange().getValues();
+  if (rows.length < 2) return [];
+
+  const header = rows[0].map(function (h) { return String(h).trim().toLowerCase(); });
+  const col = function (n) { return header.indexOf(n); };
+
+  const items = [];
+  rows.slice(1).forEach(function (r, i) {
+    if (String(r[col('show')] || '').trim().toLowerCase() === 'no') return;
+    const thumb = photoUrl_(r[col('photo')], 600);
+    const url = photoUrl_(r[col('photo')], 1600);
+    if (!url) return;
+    const order = parseFloat(r[col('order')]);
+    items.push({
+      thumb: thumb,
+      url: url,
+      caption: String(r[col('caption')] || '').trim().slice(0, 200),
+      order: isNaN(order) ? 1000 + i : order
+    });
+  });
+  items.sort(function (a, b) { return a.order - b.order; });
+  return items.slice(0, MAX_GALLERY_PHOTOS).map(function (g) {
+    return { thumb: g.thumb, url: g.url, caption: g.caption };
+  });
 }
 
 // Rajam pastes a Drive share link (or file ID) for each photo. The file must be shared as
 // "Anyone with the link can view". The script never reads Drive; it only builds a link.
-function photoUrl_(value) {
+function photoUrl_(value, width) {
   const m = String(value || '').match(/\/d\/([A-Za-z0-9_-]{10,})|[?&]id=([A-Za-z0-9_-]{10,})|^([A-Za-z0-9_-]{20,})$/);
   const id = m && (m[1] || m[2] || m[3]);
-  return id ? 'https://drive.google.com/thumbnail?id=' + id + '&sz=w1200' : '';
+  return id ? 'https://drive.google.com/thumbnail?id=' + id + '&sz=w' + (width || 1200) : '';
 }
 
 function notificationEmail_() {
@@ -270,6 +316,141 @@ function bookedSpots_(ss) {
     totals[r[1]] = (totals[r[1]] || 0) + (parseInt(r[7], 10) || 0);
   });
   return totals;
+}
+
+// Full details of one class for the notification email.
+function classDetails_(c) {
+  return [
+    '',
+    c.name,
+    '  When: ' + c.date + ' at ' + c.time,
+    '  Duration: ' + (c.duration || '(not listed)'),
+    '  Location: ' + (c.location || '(not listed)'),
+    '  Price: ' + (c.price || '(not listed)'),
+    '  Description: ' + (c.description || '(none)')
+  ].join('\n');
+}
+
+// ---------- kombucha products and orders ----------
+
+// Products tab: Product | Description | Price | Stock | Order | Show | Photo
+// Stock is the number available right now. Rajam can overwrite it at any time.
+function readProducts_() {
+  const sheet = ss_().getSheetByName(PRODUCTS_SHEET);
+  if (!sheet) return { sheet: null, stockCol: -1, items: [] };
+  const rows = sheet.getDataRange().getDisplayValues();
+  if (rows.length < 2) return { sheet: sheet, stockCol: -1, items: [] };
+
+  const header = rows[0].map(function (h) { return String(h).trim().toLowerCase(); });
+  const col = function (n) { return header.indexOf(n); };
+
+  const items = [];
+  rows.slice(1).forEach(function (r, i) {
+    const name = String(r[col('product')] || '').trim();
+    if (!name) return;
+    if (String(r[col('show')] || '').trim().toLowerCase() === 'no') return;
+    const stock = parseInt(r[col('stock')], 10);
+    const order = parseFloat(r[col('order')]);
+    items.push({
+      row: i + 2,
+      name: name,
+      description: String(r[col('description')] || '').trim(),
+      price: String(r[col('price')] || '').trim(),
+      stock: isNaN(stock) ? 0 : Math.max(0, stock),
+      photo: col('photo') >= 0 ? photoUrl_(r[col('photo')], 800) : '',
+      order: isNaN(order) ? 1000 + i : order
+    });
+  });
+  items.sort(function (a, b) { return a.order - b.order; });
+  return { sheet: sheet, stockCol: col('stock'), items: items };
+}
+
+// Public fields only. Never changes between page loads without Rajam editing the sheet or an order.
+function getProducts_() {
+  return readProducts_().items.map(function (p) {
+    return { name: p.name, description: p.description, price: p.price, stock: p.stock, photo: p.photo };
+  });
+}
+
+// Validate an order, lower the stock, save it, and email the notification address.
+// Called from doPost while the script lock is held.
+function handleOrder_(data) {
+  const name = clean_(data.name, 100);
+  const email = clean_(data.email, 150);
+  const phone = clean_(data.phone, 30);
+  const notes = clean_(data.notes, 500);
+
+  if (!name) return json_({ ok: false, error: 'Please enter your name.' });
+  if (!EMAIL_RE.test(email)) return json_({ ok: false, error: 'Please enter a valid email address.' });
+
+  // Merge duplicate products and drop empty lines.
+  const wanted = {};
+  const names = [];
+  (Array.isArray(data.items) ? data.items : []).forEach(function (it) {
+    const p = clean_(it && it.product, 150);
+    const q = parseInt(it && it.qty, 10);
+    if (!p || !(q >= 1)) return;
+    if (!(p in wanted)) { wanted[p] = 0; names.push(p); }
+    wanted[p] += q;
+  });
+  if (!names.length) return json_({ ok: false, error: 'Please choose at least one item.' });
+  if (names.length > MAX_ITEMS_PER_ORDER) {
+    return json_({ ok: false, error: 'Please choose no more than ' + MAX_ITEMS_PER_ORDER + ' different items.' });
+  }
+
+  const ordersSheet = ss_().getSheetByName(ORDERS_SHEET);
+  const products = readProducts_();
+  if (!ordersSheet || !products.sheet || products.stockCol < 0) {
+    return json_({ ok: false, error: 'Orders are not available right now.' });
+  }
+
+  // Check every item against the sheet before saving any. Never trust prices or stock from the browser.
+  const lines = [];
+  for (let i = 0; i < names.length; i++) {
+    const prod = products.items.filter(function (p) { return p.name === names[i]; })[0];
+    const qty = wanted[names[i]];
+    if (!prod) return json_({ ok: false, error: 'One of the items is no longer available. Please refresh the page.' });
+    if (qty > MAX_QTY_PER_ITEM) {
+      return json_({ ok: false, error: 'Please order no more than ' + MAX_QTY_PER_ITEM + ' of ' + prod.name + '.' });
+    }
+    if (qty > prod.stock) {
+      return json_({ ok: false, error: prod.stock > 0 ? 'Only ' + prod.stock + ' left of ' + prod.name + '.' : prod.name + ' is sold out.' });
+    }
+    lines.push({ prod: prod, qty: qty });
+  }
+
+  const now = new Date();
+  const ref = 'K' + Utilities.formatDate(now, ss_().getSpreadsheetTimeZone(), 'yyMMdd-HHmmss');
+
+  lines.forEach(function (l) {
+    products.sheet.getRange(l.prod.row, products.stockCol + 1).setValue(l.prod.stock - l.qty);
+  });
+
+  const newRows = lines.map(function (l) {
+    return [now, ref, safeCell_(l.prod.name), l.qty, safeCell_(name), safeCell_(email), safeCell_(phone), safeCell_(notes), 'New'];
+  });
+  ordersSheet.getRange(ordersSheet.getLastRow() + 1, 1, newRows.length, 9).setValues(newRows);
+
+  // The order is already saved. The email is skipped if notification_email is not set.
+  const to = notificationEmail_();
+  if (to) MailApp.sendEmail({
+    to: to,
+    replyTo: email,
+    subject: 'New kombucha order ' + ref + ' from ' + name,
+    body: [
+      'Order: ' + ref,
+      'Name: ' + name,
+      'Email: ' + email,
+      'Phone: ' + (phone || '(none)'),
+      'Notes: ' + (notes || '(none)'),
+      '',
+      'Items:'
+    ].concat(lines.map(function (l) {
+      return '- ' + l.qty + ' x ' + l.prod.name + (l.prod.price ? ' (' + l.prod.price + ' each)' : '');
+    })).join('\n')
+  });
+
+  return json_({ ok: true, ref: ref });
 }
 
 // ---------- helpers ----------

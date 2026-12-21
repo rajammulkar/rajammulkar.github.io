@@ -20,6 +20,7 @@ const tray = $('tray');
 const trayText = $('tray-text');
 
 let allClasses = [];
+let formInView = false;
 const selected = new Set();            // class ids; kept when changing weeks
 let weekStart = startOfWeek(new Date());
 const currentWeekStart = new Date(weekStart);
@@ -153,7 +154,19 @@ function updateSelection() {
   selectedCount.textContent = label;
   trayText.textContent = label;
   formSection.hidden = n === 0;
-  tray.hidden = n === 0;
+  syncTray();
+}
+
+// The floating bar is only useful while the form is out of view.
+function syncTray() {
+  tray.hidden = selected.size === 0 || formInView;
+}
+
+if ('IntersectionObserver' in window) {
+  new IntersectionObserver(function (entries) {
+    formInView = entries[0].isIntersecting;
+    syncTray();
+  }, { threshold: 0.15 }).observe(formSection);
 }
 
 $('tray-go').addEventListener('click', function () {
@@ -224,6 +237,7 @@ form.addEventListener('submit', async function (e) {
     classIds: Array.from(selected),
     name: form.name.value.trim(),
     email: form.email.value.trim(),
+    phone: form.phone.value.trim(),
     spots: form.spots.value,
     notes: form.notes.value.trim(),
     website: form.website.value
@@ -234,8 +248,8 @@ form.addEventListener('submit', async function (e) {
     messageEl.classList.add('error');
     return;
   }
-  if (!payload.name || !payload.email || !form.email.checkValidity()) {
-    messageEl.textContent = 'Please enter your name and a valid email address.';
+  if (!payload.name || !payload.email || !payload.phone || !form.email.checkValidity() || !form.phone.checkValidity()) {
+    messageEl.textContent = 'Please enter your name, a valid email address, and a valid phone number.';
     messageEl.classList.add('error');
     return;
   }
@@ -257,6 +271,8 @@ form.addEventListener('submit', async function (e) {
     if (!data.ok) throw new Error(data.error || 'failed');
     form.reset();
     selected.clear();
+    updateSelection();
+    renderWeek();
     const done = $('done');
     done.textContent = 'Thank you. Your booking request is in, and Rajam will confirm by email.';
     done.hidden = false;

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gallery | Rajam Mulkar</title>
+  <meta name="description" content="Photos from Rajam Mulkar's yoga, sound healing, and kombucha world, and of Garfield the cat.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="nav">
+    <a class="brand" href="index.html"><img src="icon.svg" alt="" width="44" height="44">Rajam Mulkar</a>
+    <nav>
+      <a href="index.html#practice">Practice</a>
+      <a href="index.html#podcast">Podcast</a>
+      <a href="index.html#kombucha">Kombucha</a>
+      <a href="index.html#garfield">Garfield</a>
+      <a href="gallery.html" aria-current="page">Gallery</a>
+      <a href="order.html">Order Kombucha</a>
+      <a href="book.html">Book</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero compact">
+      <h1>Gallery</h1>
+      <p class="lead">A look at classes, sound healing, kombucha, and Garfield.</p>
+    </section>
+
+    <section class="section">
+      <div id="gallery" class="gallery" aria-live="polite">
+        <div class="tile placeholder" role="img" aria-label="Photo coming soon">Photo coming soon</div>
+        <div class="tile placeholder" role="img" aria-label="Photo coming soon">Photo coming soon</div>
+        <div class="tile placeholder" role="img" aria-label="Photo coming soon">Photo coming soon</div>
+        <div class="tile placeholder" role="img" aria-label="Photo coming soon">Photo coming soon</div>
+        <div class="tile placeholder" role="img" aria-label="Photo coming soon">Photo coming soon</div>
+        <div class="tile placeholder" role="img" aria-label="Photo coming soon">Photo coming soon</div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="lightbox" class="lightbox" aria-label="Photo viewer">
+    <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close">&times;</button>
+    <button type="button" class="lightbox-nav prev" id="lightbox-prev" aria-label="Previous photo">&larr;</button>
+    <figure>
+      <img id="lightbox-img" alt="">
+      <figcaption id="lightbox-caption"></figcaption>
+    </figure>
+    <button type="button" class="lightbox-nav next" id="lightbox-next" aria-label="Next photo">&rarr;</button>
+  </dialog>
+
+  <footer>
+    <p>&copy; 2026 Rajam Mulkar</p>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="gallery.js"></script>
+</body>
+</html>

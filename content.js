@@ -4,7 +4,7 @@
   const API_URL = (window.SITE_CONFIG || {}).API_URL || '';
   if (!API_URL || API_URL.startsWith('PASTE_')) return;
 
-  const CACHE_KEY = 'site-content-v1';
+  const CACHE_KEY = 'site-content-v2';
   const CACHE_MS = 5 * 60 * 1000;
 
   // Sheet text is inserted with textContent only, never innerHTML.
@@ -29,7 +29,7 @@
       img.src = url;
       img.alt = altText;
       img.referrerPolicy = 'no-referrer';
-      img.className = holder.className;
+      img.className = holder.className.replace('placeholder', '').trim();
       holder.replaceWith(img);
     });
   }
@@ -41,12 +41,42 @@
     list.forEach(function (p) {
       const card = document.createElement('article');
       card.className = 'card';
+      if (/^https:\/\//i.test(p.photo || '')) {
+        const pic = document.createElement('img');
+        pic.className = 'card-photo';
+        pic.src = p.photo;
+        pic.alt = '';
+        pic.loading = 'lazy';
+        pic.referrerPolicy = 'no-referrer';
+        card.appendChild(pic);
+      }
       const h = document.createElement('h3');
       h.textContent = p.title;
       const d = document.createElement('p');
       d.textContent = p.description;
       card.append(h, d);
       grid.appendChild(card);
+    });
+  }
+
+  // The first four gallery photos replace the placeholder tiles on the homepage.
+  function renderPreview(list) {
+    const strip = document.getElementById('gallery-preview');
+    if (!strip || !list || !list.length) return;
+    strip.replaceChildren();
+    list.slice(0, 4).forEach(function (g) {
+      if (!/^https:\/\//i.test(g.thumb || '')) return;
+      const a = document.createElement('a');
+      a.className = 'tile';
+      a.href = 'gallery.html';
+      a.setAttribute('aria-label', 'Open the gallery' + (g.caption ? ': ' + g.caption : ''));
+      const img = document.createElement('img');
+      img.src = g.thumb;
+      img.alt = g.caption || 'Photo';
+      img.loading = 'lazy';
+      img.referrerPolicy = 'no-referrer';
+      a.appendChild(img);
+      strip.appendChild(a);
     });
   }
 
@@ -64,7 +94,12 @@
     });
     setPhoto('rajam_photo', site.rajam_photo_url, 'Rajam Mulkar');
     setPhoto('garfield_photo', site.garfield_photo_url, 'Garfield the cat');
+    setPhoto('kombucha_photo', site.kombucha_photo_url, 'Fizzy Karma Kombucha');
+    setPhoto('kombucha_photo_2', site.kombucha_photo_2_url, 'Fizzy Karma Kombucha');
+    setPhoto('kombucha_photo_3', site.kombucha_photo_3_url, 'Fizzy Karma Kombucha');
+    setPhoto('kombucha_photo_4', site.kombucha_photo_4_url, 'Fizzy Karma Kombucha');
     renderPractices(data.practices);
+    renderPreview(data.gallery);
   }
 
   // Show the last saved copy at once, then refresh it from the sheet.

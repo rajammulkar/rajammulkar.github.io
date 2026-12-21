@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Order Kombucha | Rajam Mulkar</title>
+  <meta name="description" content="Order Fizzy Karma Kombucha. See what is in stock and reserve your bottles.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="nav">
+    <a class="brand" href="index.html"><img src="icon.svg" alt="" width="44" height="44">Rajam Mulkar</a>
+    <nav>
+      <a href="index.html#practice">Practice</a>
+      <a href="index.html#podcast">Podcast</a>
+      <a href="index.html#kombucha">Kombucha</a>
+      <a href="index.html#garfield">Garfield</a>
+      <a href="gallery.html">Gallery</a>
+      <a href="book.html">Book</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero compact">
+      <h1>Order Kombucha</h1>
+      <p class="lead">Fizzy Karma Kombucha, made in small batches. Choose your bottles and Rajam will confirm your order by email.</p>
+    </section>
+
+    <section class="section">
+      <p id="done" class="done" role="status" hidden></p>
+      <p id="status" class="status" aria-live="polite">Loading kombucha...</p>
+      <div id="products" class="products"></div>
+    </section>
+
+    <section id="form-section" class="section alt" hidden>
+      <div class="form-wrap">
+        <h2>Your Order</h2>
+        <ul id="order-list" class="selected-list"></ul>
+        <p id="order-total" class="status"></p>
+        <form id="order-form" novalidate>
+          <label>Your name
+            <input type="text" id="name" name="name" maxlength="100" autocomplete="name" required>
+          </label>
+          <label>Email
+            <input type="email" id="email" name="email" maxlength="150" autocomplete="email" required>
+          </label>
+          <label>Phone (optional)
+            <input type="tel" id="phone" name="phone" maxlength="30" autocomplete="tel">
+          </label>
+          <label>Pickup or delivery notes
+            <textarea id="notes" name="notes" rows="3" maxlength="500"></textarea>
+          </label>
+          <!-- Honeypot: hidden from people, filled in by bots. -->
+          <div class="hp" aria-hidden="true">
+            <label>Website <input type="text" id="website" name="website" tabindex="-1" autocomplete="off"></label>
+          </div>
+          <button class="btn primary" type="submit" id="submit">Place order</button>
+          <p id="form-message" class="form-message" role="status"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <div id="tray" class="tray" hidden>
+    <span id="tray-text"></span>
+    <button type="button" class="btn primary" id="tray-go">Continue</button>
+  </div>
+
+  <footer>
+    <p>&copy; 2026 Rajam Mulkar</p>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="order.js"></script>
+</body>
+</html>

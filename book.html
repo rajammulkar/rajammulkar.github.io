@@ -20,6 +20,8 @@
       <a href="index.html#podcast">Podcast</a>
       <a href="index.html#kombucha">Kombucha</a>
       <a href="index.html#garfield">Garfield</a>
+      <a href="gallery.html">Gallery</a>
+      <a href="order.html">Order Kombucha</a>
       <a href="book.html" aria-current="page">Book</a>
     </nav>
   </header>
@@ -47,11 +49,14 @@
         <p class="status" id="selected-count"></p>
         <ul id="selected-list" class="selected-list"></ul>
         <form id="booking-form" novalidate>
-          <label>Your name
+          <label>Your name (required)
             <input type="text" id="name" name="name" maxlength="100" autocomplete="name" required>
           </label>
-          <label>Email
+          <label>Email (required)
             <input type="email" id="email" name="email" maxlength="150" autocomplete="email" required>
+          </label>
+          <label>Phone number (required)
+            <input type="tel" id="phone" name="phone" maxlength="30" autocomplete="tel" inputmode="tel" pattern="[0-9+()\-.\s]{7,30}" required>
           </label>
           <label>Number of people (per class)
             <select id="spots" name="spots" required>
