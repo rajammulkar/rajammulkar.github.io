@@ -522,6 +522,7 @@ function readProducts_() {
       row: i + 2,
       base: name,
       size: size,
+      section: col('section') >= 0 ? String(r[col('section')] || '').trim().slice(0, 60) : '',
       name: size ? name + ' ' + size : name,
       description: String(r[col('description')] || '').trim(),
       price: String(r[col('price')] || '').trim(),
@@ -537,7 +538,7 @@ function readProducts_() {
 // Public fields only. Never changes between page loads without Rajam editing the sheet or an order.
 function getProducts_() {
   return readProducts_().items.map(function (p) {
-    return { name: p.name, base: p.base, size: p.size, description: p.description, price: p.price, stock: p.stock, photo: p.photo };
+    return { name: p.name, base: p.base, size: p.size, section: p.section, description: p.description, price: p.price, stock: p.stock, photo: p.photo };
   });
 }
 

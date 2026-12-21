@@ -52,6 +52,22 @@ function render() {
     byBase[base].variants.push(p);
   });
 
+  // Groups are placed under their Section heading, in the order the sections first appear.
+  const sections = [];
+  const bySection = {};
+  groups.forEach(function (g) {
+    const name = (g.variants[0].section || '').trim();
+    if (!bySection[name]) {
+      const wrap = el('section', 'product-section');
+      if (name) wrap.appendChild(el('h2', 'product-section-title', name));
+      const grid = el('div', 'products');
+      wrap.appendChild(grid);
+      bySection[name] = { wrap: wrap, grid: grid };
+      sections.push(bySection[name]);
+    }
+    g.grid = bySection[name].grid;
+  });
+
   groups.forEach(function (g) {
     const card = el('article', 'card product');
     let current = g.variants.filter(function (v) { return v.stock > 0; })[0] || g.variants[0];
@@ -129,9 +145,12 @@ function render() {
     }
 
     fill();
-    productsEl.appendChild(card);
+    g.grid.appendChild(card);
   });
-  if (window.SiteUI) window.SiteUI.balance(productsEl, { minCard: 250, maxCols: 4, gap: 20, mode: 'cards' });
+  sections.forEach(function (s) {
+    productsEl.appendChild(s.wrap);
+    if (window.SiteUI) window.SiteUI.balance(s.grid, { minCard: 250, maxCols: 4, gap: 20, mode: 'cards' });
+  });
   update();
 }
 
@@ -196,10 +215,11 @@ function showWhatsApp(ref, name, lines) {
 // Sample products so the page can be previewed on this computer with ?demo.
 function demoProducts() {
   return [
-    { name: 'Ginger Lemon', description: 'Sample product for previewing the page.', price: '$6', stock: 12, photo: '' },
-    { name: 'Hibiscus Rose', description: 'Sample product for previewing the page.', price: '$6', stock: 3, photo: '' },
-    { name: 'Mango Turmeric 330 ml', base: 'Mango Turmeric', size: '330 ml', description: 'Sample with sizes.', price: '$5', stock: 8, photo: '' },
-    { name: 'Mango Turmeric 500 ml', base: 'Mango Turmeric', size: '500 ml', description: 'Sample with sizes.', price: '$7', stock: 0, photo: '' }
+    { name: 'Ginger Lemon', section: 'Kombucha', description: 'Sample product for previewing the page.', price: '$6', stock: 12, photo: '' },
+    { name: 'Hibiscus Rose', section: 'Kombucha', description: 'Sample product for previewing the page.', price: '$6', stock: 3, photo: '' },
+    { name: 'Mango Turmeric 330 ml', section: 'Kombucha', base: 'Mango Turmeric', size: '330 ml', description: 'Sample with sizes.', price: '$5', stock: 8, photo: '' },
+    { name: 'Mango Turmeric 500 ml', section: 'Kombucha', base: 'Mango Turmeric', size: '500 ml', description: 'Sample with sizes.', price: '$7', stock: 0, photo: '' },
+    { name: 'Sound Bowl Cleanse Spray', section: 'Wellness', description: 'Sample in a second section.', price: '$12', stock: 5, photo: '' }
   ];
 }
 
