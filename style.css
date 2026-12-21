@@ -491,3 +491,8 @@ img.is-broken { color: transparent; background: #e4dfd9 url(icon.svg) center / 3
   text-align: center;
   box-shadow: inset 0 0 0 10px rgba(255, 255, 255, 0.22);
 }
+
+/* Fizzy Karma logo: above the heading, and inside the placeholder frame when there is no photo */
+.fk-logo { height: 64px; width: auto; max-width: 220px; object-fit: contain; display: block; margin-bottom: 0.75rem; }
+.photo.brand.has-logo { background: #fff; box-shadow: inset 0 0 0 1px #e2ddd7; }
+.photo.brand img.brand-logo { max-width: 70%; max-height: 70%; object-fit: contain; }

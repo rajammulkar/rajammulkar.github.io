@@ -57,6 +57,26 @@
   }
   layoutPractices();
 
+  // The Fizzy Karma logo: shown above its heading, and in place of the name when there is no kombucha photo.
+  function setLogo(url) {
+    if (!/^https:\/\//i.test(url || '')) return;
+    document.querySelectorAll('[data-logo="fizzy_karma_logo"]').forEach(function (img) {
+      if (img.src !== url) { img.src = url; track(img); }
+      img.hidden = false;
+    });
+    document.querySelectorAll('.photo.brand[data-photo="kombucha_photo"]').forEach(function (frame) {
+      if (frame.tagName === 'IMG' || frame.querySelector('img')) return;
+      const logo = document.createElement('img');
+      logo.className = 'brand-logo';
+      logo.alt = 'Fizzy Karma';
+      logo.referrerPolicy = 'no-referrer';
+      logo.src = url;
+      track(logo);
+      frame.replaceChildren(logo);
+      frame.classList.add('has-logo');
+    });
+  }
+
   function renderPractices(list) {
     const grid = document.getElementById('practice-grid');
     // No Practices tab at all: keep the built-in cards. A tab with nothing set to show hides the section.
@@ -135,6 +155,7 @@
     setPhoto('kombucha_photo_2', site.kombucha_photo_2_url, 'Fizzy Karma');
     setPhoto('kombucha_photo_3', site.kombucha_photo_3_url, 'Fizzy Karma');
     setPhoto('kombucha_photo_4', site.kombucha_photo_4_url, 'Fizzy Karma');
+    setLogo(site.fizzy_karma_logo_url);
     renderPractices(data.practices);
     renderPreview(data.gallery);
   }
