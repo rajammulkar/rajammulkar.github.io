@@ -397,3 +397,7 @@ img.badge { object-fit: cover; transform: none; box-shadow: 0 4px 18px rgba(60, 
 .class-row.has-type { border-left: 6px solid var(--type-color); }
 .class-row.has-type.is-selected { border-color: var(--type-color); box-shadow: 0 0 0 2px var(--type-color) inset; }
 .class-row.has-type.is-selected { border-left-width: 6px; }
+
+/* Class-type cards: balanced rows, centered, never a lone card in the last row */
+.grid.four.balanced { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.25rem; }
+.grid.four.balanced .card { flex: 0 0 calc((100% - (var(--cols, 4) - 1) * 1.25rem) / var(--cols, 4)); }

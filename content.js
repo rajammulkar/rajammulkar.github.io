@@ -34,6 +34,35 @@
     });
   }
 
+  // Pick how many cards go in each row so the last row is never a lone card.
+  // Example: 5 cards become 3 + 2, 7 become 4 + 3, 9 become 3 + 3 + 3.
+  function pickColumns(n, maxCols) {
+    if (n <= maxCols) return Math.max(1, n);
+    let best = maxCols;
+    let bestLast = n % maxCols || maxCols;
+    for (let c = maxCols - 1; c >= 2; c--) {
+      const last = n % c || c;
+      if (last > bestLast) { best = c; bestLast = last; }
+    }
+    return best;
+  }
+
+  function layoutPractices() {
+    const grid = document.getElementById('practice-grid');
+    if (!grid) return;
+    const gap = 20;
+    const minCard = 230;
+    const maxCols = Math.max(1, Math.min(4, Math.floor((grid.clientWidth + gap) / (minCard + gap))));
+    grid.style.setProperty('--cols', String(pickColumns(grid.children.length, maxCols)));
+  }
+
+  let resizeTimer;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(layoutPractices, 100);
+  });
+  layoutPractices();
+
   function renderPractices(list) {
     const grid = document.getElementById('practice-grid');
     if (!grid || !list || !list.length) return;
@@ -57,6 +86,7 @@
       card.append(h, d);
       grid.appendChild(card);
     });
+    layoutPractices();
   }
 
   // The first four gallery photos replace the placeholder tiles on the homepage.
