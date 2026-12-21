@@ -24,8 +24,15 @@ let activeType = '';   // '' means all class types
 
 // One color per class type, assigned in alphabetical order so a type keeps its color all year.
 // Every color keeps white text readable.
-const TYPE_COLORS = ['#D62828', '#1f7a6d', '#3b4cca', '#9a6412', '#7a2e6e', '#111111'];
+const TYPE_COLORS = ['#D62828', '#1f7a6d', '#3b4cca', '#9a6412', '#7a2e6e', '#111111', '#2f6f2f', '#b0306a'];
 let typeColors = {};
+
+// After the hand-picked colors run out, generate more with spread-out hues, so no two types ever share a color.
+function nthColor(i) {
+  if (i < TYPE_COLORS.length) return TYPE_COLORS[i];
+  const hue = Math.round(((i - TYPE_COLORS.length) * 137.5 + 20) % 360);
+  return 'hsl(' + hue + ', 60%, 32%)';
+}
 function colorFor(type) { return typeColors[type] || ''; }
 let formInView = false;
 const selected = new Set();            // class ids; kept when changing weeks
@@ -143,7 +150,7 @@ function renderFilters() {
   const filterEl = $('type-filter');
   const types = Array.from(new Set(allClasses.map(function (c) { return c.type; }).filter(Boolean)));
   typeColors = {};
-  types.slice().sort().forEach(function (t, i) { typeColors[t] = TYPE_COLORS[i % TYPE_COLORS.length]; });
+  types.slice().sort().forEach(function (t, i) { typeColors[t] = nthColor(i); });
   filterEl.replaceChildren();
   if (!types.length) { filterEl.hidden = true; activeType = ''; return; }
   if (activeType && types.indexOf(activeType) < 0) activeType = '';
