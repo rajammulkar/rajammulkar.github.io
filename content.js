@@ -2,10 +2,14 @@
 // The text already in index.html is the fallback, so the page never shows blank sections.
 (function () {
   const API_URL = (window.SITE_CONFIG || {}).API_URL || '';
-  if (!API_URL || API_URL.startsWith('PASTE_')) return;
+  if (!API_URL || API_URL.startsWith('PASTE_')) { document.documentElement.classList.remove('content-loading'); return; }
 
-  const CACHE_KEY = 'site-content-v2';
-  const CACHE_MS = 60 * 1000;
+  const CACHE_KEY = 'site-content-v3';
+
+  // The page hides its "coming soon" text while content loads, so visitors never see it flash.
+  const root = document.documentElement;
+  function doneLoading() { root.classList.remove('content-loading'); }
+  setTimeout(doneLoading, 6000);
 
   // Sheet text is inserted with textContent only, never innerHTML.
   function setText(key, value) {
@@ -25,7 +29,13 @@
   function setPhoto(key, url, altText) {
     if (!/^https:\/\//i.test(url)) return;
     document.querySelectorAll('[data-photo="' + key + '"]').forEach(function (holder) {
+      // Already a picture (from the saved copy): just update it if the link changed.
+      if (holder.tagName === 'IMG') {
+        if (holder.src !== url) holder.src = url;
+        return;
+      }
       const img = document.createElement('img');
+      img.dataset.photo = key;
       img.src = url;
       img.alt = altText;
       img.referrerPolicy = 'no-referrer';
@@ -136,10 +146,11 @@
     renderPreview(data.gallery);
   }
 
-  // Show the last saved copy at once, then refresh it from the sheet.
+  // Show the copy saved on the last visit at once, however old it is, then refresh it from the sheet.
+  // Returning visitors see Rajam's photo immediately, while the sheet answers in the background.
   try {
-    const saved = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null');
-    if (saved && Date.now() - saved.at < CACHE_MS) { apply(saved.data); return; }
+    const saved = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+    if (saved && saved.data) { apply(saved.data); doneLoading(); }
   } catch (err) { /* ignore a bad cache */ }
 
   fetch(API_URL)
@@ -147,7 +158,8 @@
     .then(function (data) {
       if (!data.ok) return;
       apply(data);
-      try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data: data })); } catch (err) { /* storage full or blocked */ }
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data: data })); } catch (err) { /* storage full or blocked */ }
     })
-    .catch(function () { /* keep the fallback text */ });
+    .catch(function () { /* keep the fallback text */ })
+    .then(doneLoading);
 })();

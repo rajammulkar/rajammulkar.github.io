@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="stylesheet" href="style.css">
+  <script>document.documentElement.classList.add('content-loading');</script>
 </head>
 <body>
 
@@ -36,16 +37,22 @@
       <span class="book-banner-arrow" aria-hidden="true">&rarr;</span>
     </a>
 
-    <section class="hero">
-      <div class="portrait" data-photo="rajam_photo" role="img" aria-label="Photo of Rajam coming soon">Photo of Rajam coming soon</div>
-      <p class="eyebrow" data-text="eyebrow">Yoga &middot; Sound &middot; Breath</p>
-      <h1 data-text="headline">Find your breath.<br>Find your balance.</h1>
-      <p class="lead" data-text="intro">I am Rajam Mulkar, a yogi who teaches Iyengar yoga, sound healing, reiki, and pranayama.</p>
-      <div class="cta">
-        <a class="btn" href="#practice">Explore my practice</a>
-        <a class="btn" href="#podcast">Listen to the podcast</a>
+    <div class="hero-wrap">
+    <section class="hero hero-split">
+      <div class="hero-left">
+        <div class="portrait" data-photo="rajam_photo" role="img" aria-label="Photo of Rajam coming soon">Photo of Rajam coming soon</div>
+        <p class="eyebrow" data-text="eyebrow">Yoga &middot; Sound &middot; Breath</p>
+      </div>
+      <div class="hero-right">
+        <h1 data-text="headline">Find your breath.<br>Find your balance.</h1>
+        <p class="lead" data-text="intro">I am Rajam Mulkar, a yogi who teaches Iyengar yoga, sound healing, reiki, and pranayama.</p>
+        <div class="cta">
+          <a class="btn" href="#practice">Explore my practice</a>
+          <a class="btn" href="#podcast">Listen to the podcast</a>
+        </div>
       </div>
     </section>
+    </div>
 
     <section id="practice" class="section">
       <h2>My Practice</h2>

@@ -404,3 +404,34 @@ img.badge { object-fit: cover; transform: none; box-shadow: 0 4px 18px rgba(60, 
 
 /* Community buttons in the Connect section */
 .cta-community { margin-bottom: 1rem; }
+
+/* Two-pane hero: photo and eyebrow on the left, the rest on the right */
+.hero.hero-split {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.8fr) 1.4fr;
+  gap: clamp(2rem, 6vw, 5rem);
+  align-items: center;
+  max-width: 68rem;
+  margin: 0 auto;
+  text-align: left;
+  padding: 4.5rem 1.5rem;
+  background: none;
+}
+.hero-left { display: grid; justify-items: center; text-align: center; }
+.hero-split .portrait { width: clamp(200px, 26vw, 300px); height: clamp(200px, 26vw, 300px); margin: 0 auto 1.25rem; }
+.hero-split .eyebrow { margin: 0; }
+.hero-right h1 { margin-top: 0; }
+.hero-right .lead { margin: 0 0 2rem; max-width: 34rem; }
+.hero-right .cta { justify-content: flex-start; }
+.hero-wrap { background: radial-gradient(ellipse at top, #f1e6e3 0%, var(--bg) 70%); }
+
+@media (max-width: 760px) {
+  .hero.hero-split { grid-template-columns: 1fr; padding: 3rem 1.25rem; text-align: center; }
+  .hero-right .lead { margin-left: auto; margin-right: auto; }
+  .hero-right .cta { justify-content: center; }
+}
+
+/* While content loads, hide the "coming soon" words and show a soft shimmer instead */
+.content-loading [data-photo], .content-loading #gallery-preview .placeholder { color: transparent; animation: shimmer 1.4s ease-in-out infinite; }
+@keyframes shimmer { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .content-loading [data-photo], .content-loading #gallery-preview .placeholder { animation: none; } }
