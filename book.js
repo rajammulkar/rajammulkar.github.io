@@ -57,10 +57,10 @@ function toIso(d) {
   return d.getFullYear() + '-' + m + '-' + day;
 }
 
-// Weeks run Monday to Sunday.
+// Weeks run Sunday to Saturday.
 function startOfWeek(d) {
   const s = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-  s.setDate(s.getDate() - ((s.getDay() + 6) % 7));
+  s.setDate(s.getDate() - s.getDay());
   return s;
 }
 
