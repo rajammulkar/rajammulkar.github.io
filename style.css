@@ -556,3 +556,6 @@ img.is-broken { color: transparent; background: #e4dfd9 url(icon.svg) center / 3
 .hero.compact { padding-bottom: 2rem; }
 .hero.compact + .section:has(#products) { padding-top: 1.5rem; }
 .section:has(#products) .status:empty { display: none; }
+.hero.compact .lead { margin-bottom: 0; }
+.hero.compact { padding-bottom: 1rem; }
+.hero.compact + .section:has(#products) { padding-top: 0.5rem; }
