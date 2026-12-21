@@ -1,4 +1,4 @@
-// Kombucha ordering. Products and stock come from Rajam's Google Sheet (the Products tab).
+// Product ordering. Products and stock come from Rajam's Google Sheet (the Products tab).
 const API_URL = (window.SITE_CONFIG || {}).API_URL || 'PASTE_WEB_APP_URL_HERE';
 const isConfigured = !API_URL.startsWith('PASTE_');
 const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname);
@@ -17,6 +17,7 @@ const tray = $('tray');
 const trayText = $('tray-text');
 
 let products = [];
+let whatsapp = '';
 let formInView = false;
 const qty = {};   // product name -> quantity chosen
 
@@ -35,7 +36,7 @@ function render() {
 
   if (!products.length) {
     statusEl.textContent = isConfigured
-      ? 'No kombucha is available to order right now. Please check back soon.'
+      ? 'No products are available to order right now. Please check back soon.'
       : 'Online ordering opens soon. Please check back.';
     update();
     return;
@@ -142,6 +143,17 @@ $('tray-go').addEventListener('click', function () {
   $('name').focus({ preventScroll: true });
 });
 
+// After an order is saved, offer a WhatsApp message with the same details already typed in.
+// Only a number made of digits is accepted, so the link always points to wa.me.
+function showWhatsApp(ref, name, lines) {
+  const wrap = $('wa-wrap');
+  if (!/^\d{8,15}$/.test(whatsapp)) { wrap.hidden = true; return; }
+  const text = ['Hi Rajam, I just placed an order' + (ref ? ' (' + ref + ')' : '') + ' on your website.']
+    .concat(lines, ['Name: ' + name]).join('\n');
+  $('wa-link').href = 'https://wa.me/' + whatsapp + '?text=' + encodeURIComponent(text);
+  wrap.hidden = false;
+}
+
 // Sample products so the page can be previewed on this computer with ?demo.
 function demoProducts() {
   return [
@@ -164,9 +176,10 @@ async function load() {
     const data = await res.json();
     if (!data.ok) throw new Error('bad response');
     products = data.products || [];
+    whatsapp = (data.site && data.site.whatsapp_number) || '';
     render();
   } catch (err) {
-    statusEl.textContent = 'We could not load the kombucha. Please refresh the page or try again later.';
+    statusEl.textContent = 'We could not load the products. Please refresh the page or try again later.';
   }
 }
 
@@ -175,6 +188,7 @@ form.addEventListener('submit', async function (e) {
   messageEl.className = 'form-message';
 
   const items = Object.keys(qty).map(function (name) { return { product: name, qty: qty[name] }; });
+  const summary = items.map(function (i) { return i.qty + ' x ' + i.product; });
   const payload = {
     type: 'order',
     items: items,
@@ -214,6 +228,7 @@ form.addEventListener('submit', async function (e) {
     form.reset();
     Object.keys(qty).forEach(function (k) { delete qty[k]; });
     render();
+    showWhatsApp(data.ref, payload.name, summary);
     const done = $('done');
     done.textContent = 'Thank you. Your order' + (data.ref ? ' (' + data.ref + ')' : '') + ' is in, and Rajam will confirm by email.';
     done.hidden = false;

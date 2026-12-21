@@ -20,6 +20,13 @@ const tray = $('tray');
 const trayText = $('tray-text');
 
 let allClasses = [];
+let activeType = '';   // '' means all class types
+
+// One color per class type, assigned in alphabetical order so a type keeps its color all year.
+// Every color keeps white text readable.
+const TYPE_COLORS = ['#D62828', '#1f7a6d', '#3b4cca', '#9a6412', '#7a2e6e', '#111111'];
+let typeColors = {};
+function colorFor(type) { return typeColors[type] || ''; }
 let formInView = false;
 const selected = new Set();            // class ids; kept when changing weeks
 let weekStart = startOfWeek(new Date());
@@ -74,12 +81,14 @@ function renderWeek() {
   prevBtn.disabled = weekStart <= currentWeekStart;
   nextBtn.disabled = startOfWeek(lastClass) <= weekStart;
 
-  const weekClasses = allClasses.filter(function (c) { return c.date >= startIso && c.date <= endIso; });
+  const weekClasses = allClasses.filter(function (c) {
+    return c.date >= startIso && c.date <= endIso && (!activeType || c.type === activeType);
+  });
   scheduleEl.replaceChildren();
 
   if (!weekClasses.length) {
     statusEl.textContent = allClasses.length
-      ? 'No classes this week. Use the arrows to see other weeks.'
+      ? 'No ' + (activeType ? activeType.toLowerCase() + ' ' : '') + 'classes this week. Use the arrows to see other weeks.'
       : 'No classes are scheduled right now. Please check back soon.';
     return;
   }
@@ -94,7 +103,8 @@ function renderWeek() {
 
     byDay[day].forEach(function (c) {
       const full = c.spotsLeft === 0;
-      const row = el('label', 'class-row' + (full ? ' is-full' : ''));
+      const row = el('label', 'class-row' + (full ? ' is-full' : '') + (c.type ? ' has-type' : ''));
+      if (c.type) row.style.setProperty('--type-color', colorFor(c.type));
 
       const box = el('input');
       box.type = 'checkbox';
@@ -109,7 +119,9 @@ function renderWeek() {
       row.appendChild(box);
 
       const info = el('span', 'class-info');
-      info.appendChild(el('span', 'class-name', c.name));
+      const title = el('span', 'class-name', c.name);
+      if (c.type) title.appendChild(el('span', 'class-type', c.type));
+      info.appendChild(title);
       info.appendChild(el('span', 'class-time', c.time + (c.duration ? ' \u00B7 ' + c.duration : '')));
       const meta = [c.location, c.price].filter(Boolean).join(' \u00B7 ');
       if (meta) info.appendChild(el('span', 'class-meta', meta));
@@ -123,6 +135,31 @@ function renderWeek() {
       group.appendChild(row);
     });
     scheduleEl.appendChild(group);
+  });
+}
+
+// Filter chips: one per class type that Rajam has entered in the sheet.
+function renderFilters() {
+  const filterEl = $('type-filter');
+  const types = Array.from(new Set(allClasses.map(function (c) { return c.type; }).filter(Boolean)));
+  typeColors = {};
+  types.slice().sort().forEach(function (t, i) { typeColors[t] = TYPE_COLORS[i % TYPE_COLORS.length]; });
+  filterEl.replaceChildren();
+  if (!types.length) { filterEl.hidden = true; activeType = ''; return; }
+  if (activeType && types.indexOf(activeType) < 0) activeType = '';
+  filterEl.hidden = false;
+  ['All'].concat(types).forEach(function (label) {
+    const value = label === 'All' ? '' : label;
+    const chip = el('button', 'chip' + (value === activeType ? ' is-active' : ''), label);
+    chip.type = 'button';
+    chip.setAttribute('aria-pressed', String(value === activeType));
+    if (value) chip.style.setProperty('--type-color', colorFor(value));
+    chip.addEventListener('click', function () {
+      activeType = value;
+      renderFilters();
+      renderWeek();
+    });
+    filterEl.appendChild(chip);
   });
 }
 
@@ -184,7 +221,8 @@ function demoClasses() {
   const mon = startOfWeek(new Date());
   const mk = function (offset, time, name, dur, spots) {
     return { id: 'demo' + offset + time + name, name: name, date: toIso(addDays(mon, offset)), time: time, duration: dur,
-      location: 'TK', price: 'TK', description: 'Sample class for previewing the page.', spotsLeft: spots };
+      location: 'TK', price: 'TK', description: 'Sample class for previewing the page.', spotsLeft: spots,
+      type: /Sound|Reiki/.test(name) ? 'Workshop' : 'Weekly Class' };
   };
   return [
     mk(0, '6:00 PM', 'Iyengar Yoga: Foundations', '75 min', 8),
@@ -201,11 +239,17 @@ function show(classes) {
   // Open on the first week that has classes if the current week is empty.
   const hasThisWeek = classes.some(function (c) { return c.date >= toIso(weekStart) && c.date <= toIso(addDays(weekStart, 6)); });
   if (!hasThisWeek && classes.length) weekStart = startOfWeek(parseDay(classes[0].date));
+  renderFilters();
   renderWeek();
   updateSelection();
 }
 
 async function loadClasses() {
+  if (isLocal && location.search.includes('demo')) {
+    show(demoClasses());
+    statusEl.textContent = 'Preview mode: these are sample classes.';
+    return;
+  }
   if (!isConfigured) {
     if (isLocal) {
       show(demoClasses());
@@ -253,7 +297,7 @@ form.addEventListener('submit', async function (e) {
     messageEl.classList.add('error');
     return;
   }
-  if (!isConfigured) {
+  if (!isConfigured || (isLocal && location.search.includes('demo'))) {
     messageEl.textContent = 'Preview mode: nothing was sent.';
     return;
   }

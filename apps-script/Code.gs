@@ -167,6 +167,10 @@ function getContent_() {
   });
   if (EMAIL_RE.test(settings.contact_email || '')) site.contact_email = settings.contact_email;
 
+  // WhatsApp number: digits only, with country code and no plus sign (for example 14155551234).
+  const whatsapp = String(settings.whatsapp_number || '').replace(/\D/g, '');
+  if (whatsapp.length >= 8 && whatsapp.length <= 15) site.whatsapp_number = whatsapp;
+
   PHOTO_KEYS.forEach(function (k) {
     const url = photoUrl_(settings[k]);
     if (url) site[k + '_url'] = url;
@@ -300,6 +304,7 @@ function getClasses_() {
       location: String(r[col('location')] || '').trim(),
       price: String(r[col('price')] || '').trim(),
       description: String(r[col('description')] || '').trim(),
+      type: col('type') >= 0 ? String(r[col('type')] || '').trim().slice(0, 40) : '',
       spotsLeft: isNaN(capacity) ? null : Math.max(0, capacity - (booked[id] || 0))
     });
   });
@@ -322,7 +327,7 @@ function bookedSpots_(ss) {
 function classDetails_(c) {
   return [
     '',
-    c.name,
+    c.name + (c.type ? ' (' + c.type + ')' : ''),
     '  When: ' + c.date + ' at ' + c.time,
     '  Duration: ' + (c.duration || '(not listed)'),
     '  Location: ' + (c.location || '(not listed)'),
@@ -331,7 +336,7 @@ function classDetails_(c) {
   ].join('\n');
 }
 
-// ---------- kombucha products and orders ----------
+// ---------- products and orders ----------
 
 // Products tab: Product | Description | Price | Stock | Order | Show | Photo
 // Stock is the number available right now. Rajam can overwrite it at any time.
@@ -420,7 +425,7 @@ function handleOrder_(data) {
   }
 
   const now = new Date();
-  const ref = 'K' + Utilities.formatDate(now, ss_().getSpreadsheetTimeZone(), 'yyMMdd-HHmmss');
+  const ref = 'P' + Utilities.formatDate(now, ss_().getSpreadsheetTimeZone(), 'yyMMdd-HHmmss');
 
   lines.forEach(function (l) {
     products.sheet.getRange(l.prod.row, products.stockCol + 1).setValue(l.prod.stock - l.qty);
@@ -436,7 +441,7 @@ function handleOrder_(data) {
   if (to) MailApp.sendEmail({
     to: to,
     replyTo: email,
-    subject: 'New kombucha order ' + ref + ' from ' + name,
+    subject: 'New product order ' + ref + ' from ' + name,
     body: [
       'Order: ' + ref,
       'Name: ' + name,

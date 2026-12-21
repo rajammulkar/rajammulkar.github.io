@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Order Kombucha | Rajam Mulkar</title>
-  <meta name="description" content="Order Fizzy Karma Kombucha. See what is in stock and reserve your bottles.">
+  <title>Products | Rajam Mulkar</title>
+  <meta name="description" content="Order products from Rajam Mulkar, including Fizzy Karma Kombucha. See what is in stock and reserve your items.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -18,22 +18,23 @@
     <nav>
       <a href="index.html#practice">Practice</a>
       <a href="index.html#podcast">Podcast</a>
-      <a href="index.html#kombucha">Kombucha</a>
       <a href="index.html#garfield">Garfield</a>
       <a href="gallery.html">Gallery</a>
+      <a href="products.html" aria-current="page">Products</a>
       <a href="book.html">Book</a>
     </nav>
   </header>
 
   <main>
     <section class="hero compact">
-      <h1>Order Kombucha</h1>
-      <p class="lead">Fizzy Karma Kombucha, made in small batches. Choose your bottles and Rajam will confirm your order by email.</p>
+      <h1>Products</h1>
+      <p class="lead">Small batch products from Rajam, including Fizzy Karma Kombucha. Choose your items and Rajam will confirm your order by email.</p>
     </section>
 
     <section class="section">
       <p id="done" class="done" role="status" hidden></p>
-      <p id="status" class="status" aria-live="polite">Loading kombucha...</p>
+      <p id="wa-wrap" class="center-link" hidden><a id="wa-link" class="btn primary" href="#" target="_blank" rel="noopener">Send your order on WhatsApp</a></p>
+      <p id="status" class="status" aria-live="polite">Loading products...</p>
       <div id="products" class="products"></div>
     </section>
 
@@ -76,6 +77,6 @@
   </footer>
 
   <script src="config.js"></script>
-  <script src="order.js"></script>
+  <script src="products.js"></script>
 </body>
 </html>

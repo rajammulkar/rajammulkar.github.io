@@ -383,3 +383,17 @@ img.badge { object-fit: cover; transform: none; box-shadow: 0 4px 18px rgba(60, 
 .step:hover:not(:disabled) { background: var(--black); color: #fff; }
 .step:disabled { opacity: 0.3; cursor: not-allowed; }
 .count { min-width: 1.5rem; text-align: center; font-weight: 600; font-size: 1.1rem; }
+
+/* Class types */
+.type-filter { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 1.25rem; }
+.chip { font: inherit; font-weight: 600; font-size: 0.95rem; padding: 0.45rem 1.1rem; border-radius: 999px; border: 1.5px solid var(--black); background: #fff; color: var(--black); cursor: pointer; }
+.chip { --type-color: var(--black); border-color: var(--type-color); color: var(--type-color); }
+.chip:hover { background: #efebe6; }
+.chip.is-active { background: var(--type-color); color: #fff; }
+.chip:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+.class-type { display: inline-block; margin-left: 0.6rem; padding: 0.1rem 0.6rem; border-radius: 999px; background: var(--type-color, var(--red)); color: #fff; font-size: 0.75rem; font-weight: 600; vertical-align: middle; letter-spacing: 0.02em; }
+
+/* Color-coded class rows */
+.class-row.has-type { border-left: 6px solid var(--type-color); }
+.class-row.has-type.is-selected { border-color: var(--type-color); box-shadow: 0 0 0 2px var(--type-color) inset; }
+.class-row.has-type.is-selected { border-left-width: 6px; }
