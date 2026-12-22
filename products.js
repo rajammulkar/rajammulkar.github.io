@@ -63,7 +63,11 @@ function render() {
       if (name) wrap.appendChild(el('h2', 'product-section-title', name));
       const grid = el('div', 'products');
       wrap.appendChild(grid);
-      const quotes = name ? testimonials.filter(function (t) { return String(t.section || '').trim().toLowerCase() === name.toLowerCase(); }).slice(0, 6) : [];
+      const quotes = name ? testimonials.filter(function (t) {
+        const a = String(t.section || '').trim().toLowerCase();
+        const b = name.toLowerCase();
+        return !!a && (a === b || b.indexOf(a) >= 0 || a.indexOf(b) >= 0);
+      }).slice(0, 6) : [];
       if (quotes.length) {
         const row = el('div', 'testimonials');
         quotes.forEach(function (t) {
