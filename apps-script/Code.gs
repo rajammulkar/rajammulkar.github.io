@@ -31,7 +31,8 @@ const PHONE_RE = /^[0-9+()\-.\s]{7,30}$/;
 // Anything else in the sheet (notification_email, notes) stays private.
 const PUBLIC_TEXT_KEYS = [
   'headline', 'eyebrow', 'intro', 'banner_title', 'banner_subtitle',
-  'podcast_text', 'kombucha_text', 'garfield_text'
+  'podcast_text', 'kombucha_text', 'garfield_text',
+  'practice_title', 'moments_title', 'podcast_title', 'fizzy_karma_title', 'garfield_title', 'connect_title'
 ];
 const PUBLIC_URL_KEYS = [
   'podcast_url', 'youtube_url', 'instagram_url', 'kombucha_url', 'garfield_instagram_url'
