@@ -18,10 +18,11 @@
     }
     document.querySelector('[data-text="about_text"]').textContent = site.about_text;
 
+    const photoUrl = site.about_photo_url || site.rajam_photo_url || '';
     const holder = document.querySelector('[data-photo="rajam_photo"]');
-    if (/^https:\/\//i.test(site.rajam_photo_url || '')) {
+    if (/^https:\/\//i.test(photoUrl)) {
       const img = document.createElement('img');
-      img.src = site.rajam_photo_url;
+      img.src = photoUrl;
       img.alt = 'Rajam Mulkar';
       img.referrerPolicy = 'no-referrer';
       img.className = 'about-photo';
