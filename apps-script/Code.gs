@@ -10,6 +10,7 @@
 
 const SITE_SHEET = 'Site';
 const PRACTICES_SHEET = 'Practices';
+const CLASS_TYPES_SHEET = 'Class_types';
 const GALLERY_SHEET = 'Gallery';
 const EVENTS_SHEET = 'Events';
 const MAX_EVENTS = 12;
@@ -70,6 +71,7 @@ function doGet(e) {
       out.practices = content.practices;
       out.gallery = content.gallery;
       out.testimonials = content.testimonials;
+      out.classTypes = content.classTypes;
     }
     if (part === 'classes' || part === 'all') out.classes = getClasses_();
     if (part === 'products' || part === 'all') out.products = getProducts_();
@@ -216,7 +218,7 @@ function getContent_() {
 
   site.show_products = isHidden_(settings.show_products) ? 'no' : 'yes';
 
-  const content = { site: site, practices: readPractices_(), gallery: readGallery_(), testimonials: readTestimonials_() };
+  const content = { site: site, practices: readPractices_(), gallery: readGallery_(), testimonials: readTestimonials_(), classTypes: readClassTypes_() };
   cache.put('content-v2', JSON.stringify(content), CACHE_SECONDS);
   return content;
 }
@@ -264,6 +266,34 @@ function readPractices_() {
   });
   items.sort(function (a, b) { return a.order - b.order; });
   return items.map(function (p) { return { title: p.title, description: p.description, photo: p.photo }; });
+}
+
+// Class_types tab (the Classes page): Title | Description | Photo | Order | Show. Photo is a Drive share link.
+// Returns null when the tab does not exist, so the page can fall back to the Practices tab.
+function readClassTypes_() {
+  const sheet = ss_().getSheetByName(CLASS_TYPES_SHEET);
+  if (!sheet) return null;
+  const rows = sheet.getDataRange().getValues();
+  if (rows.length < 2) return [];
+  const header = rows[0].map(function (h) { return String(h).trim().toLowerCase(); });
+  const col = function (n) { return header.indexOf(n); };
+  const photoCol = [col('photo'), col('image'), col('picture')].filter(function (i) { return i >= 0; })[0];
+
+  const items = [];
+  rows.slice(1).forEach(function (r, i) {
+    const title = col('title') >= 0 ? String(r[col('title')] || '').trim().slice(0, 120) : '';
+    if (!title) return;
+    if (col('show') >= 0 && isHidden_(r[col('show')])) return;
+    const order = col('order') >= 0 ? parseFloat(r[col('order')]) : NaN;
+    items.push({
+      title: title,
+      description: col('description') >= 0 ? String(r[col('description')] || '').trim().slice(0, 2000) : '',
+      photo: photoCol === undefined ? '' : eventPhoto_(r[photoCol]),
+      order: isNaN(order) ? 1000 + i : order
+    });
+  });
+  items.sort(function (a, b) { return a.order - b.order; });
+  return items.slice(0, 30).map(function (c) { return { title: c.title, description: c.description, photo: c.photo }; });
 }
 
 // Gallery tab: Photo | Caption | Order | Show. Photo is a Drive share link.

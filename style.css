@@ -626,3 +626,17 @@ img.is-broken { color: transparent; background: #e4dfd9 url(icon.svg) center / 3
 .about-text { color: var(--ink, #222); font-size: 1.1rem; line-height: 1.75; margin: 0 0 1.5rem; }
 .split.no-photo .about-text { max-width: 40rem; }
 img.about-photo { width: 100%; max-height: 520px; object-fit: cover; border-radius: 16px; display: block; }
+
+/* Classes page */
+.ctype-list { display: flex; flex-direction: column; gap: 3rem; }
+.ctype { display: grid; grid-template-columns: 1fr 1.2fr; gap: 2.5rem; align-items: center; }
+.ctype.reverse { grid-template-columns: 1.2fr 1fr; }
+.ctype.reverse .ctype-photo { order: 2; }
+.ctype.no-photo, .ctype.reverse.no-photo { grid-template-columns: 1fr; max-width: 42rem; }
+.ctype-photo { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 16px; display: block; }
+.ctype h2 { font-size: clamp(1.5rem, 3vw, 2rem); margin: 0 0 0.6rem; }
+.ctype p { color: var(--muted); font-size: 1.05rem; line-height: 1.7; margin: 0; }
+@media (max-width: 720px) {
+  .ctype, .ctype.reverse { grid-template-columns: 1fr; gap: 1rem; }
+  .ctype.reverse .ctype-photo { order: 0; }
+}
