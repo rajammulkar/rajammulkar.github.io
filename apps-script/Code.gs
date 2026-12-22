@@ -32,10 +32,11 @@ const PHONE_RE = /^[0-9+()\-.\s]{7,30}$/;
 const PUBLIC_TEXT_KEYS = [
   'headline', 'eyebrow', 'intro', 'banner_title', 'banner_subtitle',
   'podcast_text', 'kombucha_text', 'garfield_text',
-  'practice_title', 'moments_title', 'podcast_title', 'fizzy_karma_title', 'garfield_title', 'connect_title'
+  'practice_title', 'moments_title', 'podcast_title', 'fizzy_karma_title', 'garfield_title', 'connect_title',
+  'about_title', 'about_text', 'testimonials_title', 'visit_title', 'visit_text', 'expect_text'
 ];
 const PUBLIC_URL_KEYS = [
-  'podcast_url', 'youtube_url', 'instagram_url', 'kombucha_url', 'garfield_instagram_url'
+  'podcast_url', 'youtube_url', 'instagram_url', 'kombucha_url', 'garfield_instagram_url', 'map_url'
 ];
 // WhatsApp invite links. Only links on WhatsApp's own addresses are accepted.
 const WHATSAPP_URL_KEYS = ['whatsapp_group_url', 'whatsapp_community_url'];
@@ -68,6 +69,7 @@ function doGet(e) {
       out.site = content.site;
       out.practices = content.practices;
       out.gallery = content.gallery;
+      out.testimonials = content.testimonials;
     }
     if (part === 'classes' || part === 'all') out.classes = getClasses_();
     if (part === 'products' || part === 'all') out.products = getProducts_();
@@ -214,7 +216,7 @@ function getContent_() {
 
   site.show_products = isHidden_(settings.show_products) ? 'no' : 'yes';
 
-  const content = { site: site, practices: readPractices_(), gallery: readGallery_() };
+  const content = { site: site, practices: readPractices_(), gallery: readGallery_(), testimonials: readTestimonials_() };
   cache.put('content-v2', JSON.stringify(content), CACHE_SECONDS);
   return content;
 }
@@ -264,6 +266,34 @@ function readPractices_() {
 }
 
 // Gallery tab: Photo | Caption | Order | Show. Photo is a Drive share link.
+// Testimonials tab: Quote | Name | Section | Order | Show. Section is blank or Yoga for the main page,
+// or the name of a Products section to show the quote on the products page under that section.
+function readTestimonials_() {
+  const sheet = ss_().getSheetByName('Testimonials');
+  if (!sheet) return [];
+  const rows = sheet.getDataRange().getValues();
+  if (rows.length < 2) return [];
+  const header = rows[0].map(function (h) { return String(h).trim().toLowerCase(); });
+  const col = function (n) { return header.indexOf(n); };
+  if (col('quote') < 0) return [];
+
+  const items = [];
+  rows.slice(1).forEach(function (r, i) {
+    const quote = String(r[col('quote')] || '').trim().slice(0, 500);
+    if (!quote) return;
+    if (col('show') >= 0 && isHidden_(r[col('show')])) return;
+    const order = col('order') >= 0 ? parseFloat(r[col('order')]) : NaN;
+    items.push({
+      quote: quote,
+      name: col('name') >= 0 ? String(r[col('name')] || '').trim().slice(0, 80) : '',
+      section: col('section') >= 0 ? String(r[col('section')] || '').trim().slice(0, 60) : '',
+      order: isNaN(order) ? 1000 + i : order
+    });
+  });
+  items.sort(function (a, b) { return a.order - b.order; });
+  return items.slice(0, 40).map(function (t) { return { quote: t.quote, name: t.name, section: t.section }; });
+}
+
 function readGallery_() {
   const sheet = ss_().getSheetByName(GALLERY_SHEET);
   if (!sheet) return [];

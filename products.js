@@ -18,6 +18,7 @@ const trayText = $('tray-text');
 
 let products = [];
 let whatsapp = '';
+let testimonials = [];
 let formInView = false;
 const qty = {};   // product name -> quantity chosen
 
@@ -62,6 +63,17 @@ function render() {
       if (name) wrap.appendChild(el('h2', 'product-section-title', name));
       const grid = el('div', 'products');
       wrap.appendChild(grid);
+      const quotes = name ? testimonials.filter(function (t) { return String(t.section || '').trim().toLowerCase() === name.toLowerCase(); }).slice(0, 6) : [];
+      if (quotes.length) {
+        const row = el('div', 'testimonials');
+        quotes.forEach(function (t) {
+          const fig = el('figure', 'testimonial');
+          fig.appendChild(el('blockquote', '', t.quote));
+          if (t.name) fig.appendChild(el('figcaption', '', t.name));
+          row.appendChild(fig);
+        });
+        wrap.appendChild(row);
+      }
       bySection[name] = { wrap: wrap, grid: grid };
       sections.push(bySection[name]);
     }
@@ -149,7 +161,7 @@ function render() {
   });
   sections.forEach(function (s) {
     productsEl.appendChild(s.wrap);
-    if (window.SiteUI) window.SiteUI.balance(s.grid, { minCard: 250, maxCols: 4, gap: 20, mode: 'cards' });
+    if (window.SiteUI) window.SiteUI.balance(s.grid, { minCard: 160, maxCols: 4, gap: 20, mode: 'cards' });
   });
   update();
 }
@@ -253,6 +265,7 @@ async function load() {
     if (site.show_products === 'no') { closed(); return; }
     products = data.products || [];
     whatsapp = (answers[1].site && answers[1].site.whatsapp_number) || '';
+    testimonials = Array.isArray(answers[1].testimonials) ? answers[1].testimonials : [];
     render();
   } catch (err) {
     statusEl.textContent = 'We could not load the products. Please refresh the page or try again later.';

@@ -136,16 +136,53 @@
     });
   }
 
+  // About, testimonials, and visit details appear only when Rajam has filled them in.
+  function renderInfo(site, testimonials) {
+    const show = function (id, on) { const n = document.getElementById(id); if (n) n.hidden = !on; };
+    show('about', !!site.about_text);
+
+    const list = document.getElementById('testimonial-list');
+    const quotes = (Array.isArray(testimonials) ? testimonials : []).filter(function (t) {
+      const s = String((t && t.section) || '').trim().toLowerCase();
+      return !s || s === 'yoga' || s === 'home';
+    }).slice(0, 12);
+    if (list) {
+      list.textContent = '';
+      quotes.forEach(function (t) {
+        if (!t || !t.quote) return;
+        const fig = document.createElement('figure');
+        fig.className = 'testimonial';
+        const q = document.createElement('blockquote');
+        q.textContent = t.quote;
+        fig.appendChild(q);
+        if (t.name) {
+          const c = document.createElement('figcaption');
+          c.textContent = t.name;
+          fig.appendChild(c);
+        }
+        list.appendChild(fig);
+      });
+      if (window.SiteUI) window.SiteUI.balance(list, { minCard: 260, maxCols: 3, gap: 20, mode: 'cards' });
+    }
+    show('testimonials', !!(list && list.children.length));
+
+    const where = !!(site.visit_text || site.map_url);
+    show('visit-where', where);
+    show('visit-expect', !!site.expect_text);
+    show('visit', where || !!site.expect_text);
+  }
+
   function apply(data) {
     const site = data.site || {};
     if (window.SiteUI && site.show_products) window.SiteUI.applyFlags({ products: site.show_products !== 'no' });
     ['headline', 'eyebrow', 'intro', 'banner_title', 'banner_subtitle',
       'podcast_text', 'kombucha_text', 'garfield_text',
-      'practice_title', 'moments_title', 'podcast_title', 'fizzy_karma_title', 'garfield_title', 'connect_title'].forEach(function (k) {
+      'practice_title', 'moments_title', 'podcast_title', 'fizzy_karma_title', 'garfield_title', 'connect_title',
+      'about_title', 'about_text', 'testimonials_title', 'visit_title', 'visit_text', 'expect_text'].forEach(function (k) {
       if (site[k]) setText(k, site[k]);
     });
     ['podcast_url', 'youtube_url', 'instagram_url', 'kombucha_url', 'garfield_instagram_url',
-      'whatsapp_group_url', 'whatsapp_community_url'].forEach(function (k) {
+      'whatsapp_group_url', 'whatsapp_community_url', 'map_url'].forEach(function (k) {
       if (site[k]) setLinks(k, site[k]);
     });
     document.querySelectorAll('[data-href="contact_email"]').forEach(function (a) {
@@ -154,6 +191,7 @@
     setPhoto('rajam_photo', site.rajam_photo_url, 'Rajam Mulkar');
     setPhoto('garfield_photo', site.garfield_photo_url, 'Garfield the cat');
     setLogo(site.fizzy_karma_logo_url);
+    renderInfo(site, data.testimonials);
     renderPractices(data.practices);
     renderPreview(data.gallery);
   }

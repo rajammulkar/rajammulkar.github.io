@@ -565,3 +565,31 @@ img.is-broken { color: transparent; background: #e4dfd9 url(icon.svg) center / 3
 .products.balanced .card { max-width: 22rem; }
 .products.balanced:has(> .card:only-child) { justify-content: flex-start; }
 .card.product .card-photo { aspect-ratio: 1 / 1; object-fit: contain; background-color: #f4f1ed; }
+
+.rich { white-space: pre-line; }
+#about > p { max-width: 44rem; font-size: 1.1rem; line-height: 1.7; }
+.testimonials { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.25rem; }
+.testimonials .testimonial { margin: 0; background: #fff; border: 1px solid #e6e1d8; border-radius: 14px; padding: 1.4rem 1.5rem; flex: 0 0 calc((100% - (var(--cols, 3) - 1) * 1.25rem) / var(--cols, 3)); box-sizing: border-box; }
+.testimonial blockquote { margin: 0 0 0.8rem; font-family: 'Fraunces', serif; font-size: 1.15rem; line-height: 1.5; white-space: pre-line; }
+.testimonial figcaption { color: var(--red); font-weight: 600; font-size: 0.95rem; }
+.visit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 2rem; }
+.visit-grid h3 { margin: 0 0 0.5rem; }
+.visit-grid .btn { margin-top: 0.8rem; }
+.product-section .testimonials { margin-top: 1.5rem; justify-content: flex-start; }
+.product-section .testimonials .testimonial { flex: 1 1 260px; max-width: 26rem; }
+
+/* Compact testimonials: one short row that scrolls sideways, so the section stays one card tall */
+.testimonials { display: flex; flex-wrap: nowrap; justify-content: flex-start; gap: 0.9rem; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 0.5rem; -webkit-overflow-scrolling: touch; }
+.testimonials .testimonial, .product-section .testimonials .testimonial { flex: 0 0 min(300px, 82%); max-width: none; scroll-snap-align: start; padding: 0.9rem 1.1rem; border-radius: 12px; }
+.testimonial blockquote { font-size: 0.98rem; line-height: 1.45; margin: 0 0 0.5rem; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+.testimonial figcaption { font-size: 0.88rem; }
+#testimonials { padding-top: 2.5rem; padding-bottom: 2.5rem; }
+#testimonials h2 { font-size: clamp(1.4rem, 3vw, 1.9rem); }
+.product-section .testimonials { margin-top: 1rem; }
+
+/* Smaller product cards: about three quarters of the earlier size */
+.products.balanced .card { max-width: 225px; padding: 1rem; }
+.card.product h3 { font-size: 1.05rem; }
+.card.product p { font-size: 0.9rem; }
+.card.product .size-select { font-size: 0.9rem; padding: 0.35rem 0.55rem; }
+.products.balanced { justify-content: flex-start; }
