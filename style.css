@@ -627,7 +627,5 @@ img.is-broken { color: transparent; background: #e4dfd9 url(icon.svg) center / 3
 .split.no-photo .about-text { max-width: 40rem; }
 img.about-photo { width: 100%; max-height: 520px; object-fit: cover; border-radius: 16px; display: block; }
 
-.about-photos { display: flex; flex-direction: column; gap: 1rem; }
-.about-photos .about-photo { max-height: 420px; }
 #about-body { align-items: start; }
 #about-body img.about-photo { margin-top: 0.4rem; }

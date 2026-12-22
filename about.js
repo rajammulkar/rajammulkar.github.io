@@ -18,23 +18,16 @@
     }
     document.querySelector('[data-text="about_text"]').textContent = site.about_text;
 
-    const urls = [site.about_photo_url || site.rajam_photo_url, site.about_photo_2_url].filter(function (u) {
-      return /^https:\/\//i.test(u || '');
-    });
+    const photoUrl = site.about_photo_url || site.rajam_photo_url || '';
     const holder = document.querySelector('[data-photo="rajam_photo"]');
-    if (urls.length) {
-      const wrap = document.createElement('div');
-      wrap.className = 'about-photos';
-      urls.forEach(function (u) {
-        const img = document.createElement('img');
-        img.src = u;
-        img.alt = 'Rajam Mulkar';
-        img.referrerPolicy = 'no-referrer';
-        img.className = 'about-photo';
-        if (window.SiteUI) SiteUI.trackImage(img);
-        wrap.appendChild(img);
-      });
-      holder.replaceWith(wrap);
+    if (/^https:\/\//i.test(photoUrl)) {
+      const img = document.createElement('img');
+      img.src = photoUrl;
+      img.alt = 'Rajam Mulkar';
+      img.referrerPolicy = 'no-referrer';
+      img.className = 'about-photo';
+      if (window.SiteUI) SiteUI.trackImage(img);
+      holder.replaceWith(img);
       body.classList.remove('no-photo');
     } else {
       holder.remove();
