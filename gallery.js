@@ -97,7 +97,7 @@
     .then(function (res) { return res.json(); })
     .then(function (data) {
       if (!data.ok) throw new Error('bad response');
-      if (data.site && data.site.show_products) SiteUI.applyFlags({ products: data.site.show_products !== 'no' });
+      if (data.site) SiteUI.applyFlags({ products: data.site.show_products ? data.site.show_products !== 'no' : undefined, about: !!data.site.about_text });
       render(data.gallery || [], data.site && data.site.instagram_url);
     })
     .catch(function () { showEmpty('We could not load the photos. Please refresh the page.', ''); });

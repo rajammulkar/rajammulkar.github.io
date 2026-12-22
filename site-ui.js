@@ -64,15 +64,24 @@ window.SiteUI = (function () {
   // Switches from the Site tab. Saved in the browser so the next page already knows.
   const FLAGS_KEY = 'site-flags-v1';
 
+  function savedFlags() {
+    try { return JSON.parse(localStorage.getItem(FLAGS_KEY) || '{}') || {}; } catch (err) { return {}; }
+  }
+
   function applyFlags(flags) {
-    if (!flags || typeof flags.products !== 'boolean') return;
-    try { localStorage.setItem(FLAGS_KEY, JSON.stringify(flags)); } catch (err) { /* storage blocked */ }
-    document.documentElement.classList.toggle('products-off', !flags.products);
-    Array.prototype.forEach.call(document.querySelectorAll('[data-feature="products"]'), function (n) { n.hidden = !flags.products; });
+    if (!flags) return;
+    const all = savedFlags();
+    ['products', 'about'].forEach(function (k) { if (typeof flags[k] === 'boolean') all[k] = flags[k]; });
+    try { localStorage.setItem(FLAGS_KEY, JSON.stringify(all)); } catch (err) { /* storage blocked */ }
+    document.documentElement.classList.toggle('products-off', all.products === false);
+    ['products', 'about'].forEach(function (k) {
+      if (typeof all[k] !== 'boolean') return;
+      Array.prototype.forEach.call(document.querySelectorAll('[data-feature="' + k + '"]'), function (n) { n.hidden = !all[k]; });
+    });
   }
 
   function productsEnabled() {
-    try { return JSON.parse(localStorage.getItem(FLAGS_KEY) || '{}').products !== false; } catch (err) { return true; }
+    return savedFlags().products !== false;
   }
 
   function loadFlags(apiUrl) {
@@ -82,7 +91,7 @@ window.SiteUI = (function () {
       .catch(function () { /* keep what was saved */ });
   }
 
-  try { applyFlags(JSON.parse(localStorage.getItem(FLAGS_KEY) || 'null')); } catch (err) { /* ignore */ }
+  applyFlags(savedFlags());
 
   return { trackImage: trackImage, balance: balance, applyFlags: applyFlags, loadFlags: loadFlags, productsEnabled: productsEnabled };
 })();

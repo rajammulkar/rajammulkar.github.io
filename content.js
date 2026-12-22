@@ -174,7 +174,7 @@
 
   function apply(data) {
     const site = data.site || {};
-    if (window.SiteUI && site.show_products) window.SiteUI.applyFlags({ products: site.show_products !== 'no' });
+    if (window.SiteUI) window.SiteUI.applyFlags({ products: site.show_products ? site.show_products !== 'no' : undefined, about: !!site.about_text });
     ['headline', 'eyebrow', 'intro', 'banner_title', 'banner_subtitle',
       'podcast_text', 'kombucha_text', 'garfield_text',
       'practice_title', 'moments_title', 'podcast_title', 'fizzy_karma_title', 'garfield_title', 'connect_title',

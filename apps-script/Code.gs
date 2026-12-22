@@ -223,7 +223,8 @@ function getContent_() {
 
 // Switches Rajam controls in the Site tab. show_products set to no hides the Products page and its links.
 function getFlags_() {
-  return { products: !isHidden_(readSettings_().show_products) };
+  const settings = readSettings_();
+  return { products: !isHidden_(settings.show_products), about: !!String(settings.about_text || '').trim() };
 }
 
 // Site tab: column A = Setting, column B = Value.

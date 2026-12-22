@@ -265,7 +265,7 @@ async function load() {
     const data = answers[0];
     if (!data.ok) throw new Error('bad response');
     const site = answers[1].site || {};
-    if (site.show_products) window.SiteUI.applyFlags({ products: site.show_products !== 'no' });
+    window.SiteUI.applyFlags({ products: site.show_products ? site.show_products !== 'no' : undefined, about: !!site.about_text });
     if (site.show_products === 'no') { closed(); return; }
     products = data.products || [];
     whatsapp = (answers[1].site && answers[1].site.whatsapp_number) || '';
