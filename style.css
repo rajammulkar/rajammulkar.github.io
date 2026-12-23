@@ -686,3 +686,7 @@ img.about-photo { width: 100%; max-height: 520px; object-fit: cover; border-radi
 
 .about-connect { margin-top: 3rem; text-align: center; }
 .about-connect h2 { margin-bottom: 1rem; }
+
+.footer-social { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.4rem 1.25rem; margin: 0 0 0.9rem; }
+.footer-social a { color: var(--ink); text-decoration: none; font-weight: 600; font-size: 0.9rem; border-bottom: 1.5px solid var(--red); padding-bottom: 1px; }
+.footer-social a:hover { color: var(--red); }

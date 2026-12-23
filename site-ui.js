@@ -107,5 +107,53 @@ window.SiteUI = (function () {
     });
   })();
 
+  // Social and WhatsApp links in the footer of every page. They come from the Site tab and show only when set.
+  (function () {
+    const box = document.getElementById('footer-social');
+    if (!box) return;
+    const KEY = 'site-social-v1';
+    const LINKS = [
+      ['whatsapp_group_url', 'WhatsApp Group'],
+      ['whatsapp_community_url', 'WhatsApp Community'],
+      ['instagram_url', 'Instagram'],
+      ['youtube_url', 'YouTube'],
+      ['podcast_url', 'Podcast']
+    ];
+
+    function draw(site) {
+      box.textContent = '';
+      LINKS.forEach(function (pair) {
+        const url = site[pair[0]];
+        if (!/^https:\/\//i.test(url || '')) return;
+        const a = document.createElement('a');
+        a.href = url;
+        a.textContent = pair[1];
+        a.target = '_blank';
+        a.rel = 'noopener';
+        box.appendChild(a);
+      });
+      if (site.contact_email && /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(site.contact_email)) {
+        const a = document.createElement('a');
+        a.href = 'mailto:' + site.contact_email;
+        a.textContent = 'Email';
+        box.appendChild(a);
+      }
+      box.hidden = !box.children.length;
+    }
+
+    try { draw(JSON.parse(localStorage.getItem(KEY) || '{}') || {}); } catch (err) { /* ignore */ }
+
+    const api = (window.SITE_CONFIG || {}).API_URL || '';
+    if (!api || api.indexOf('PASTE_') === 0) return;
+    fetch(api + '?part=content').then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.ok || !d.site) return;
+      const keep = {};
+      LINKS.forEach(function (p) { if (d.site[p[0]]) keep[p[0]] = d.site[p[0]]; });
+      if (d.site.contact_email) keep.contact_email = d.site.contact_email;
+      try { localStorage.setItem(KEY, JSON.stringify(keep)); } catch (err) { /* storage blocked */ }
+      draw(keep);
+    }).catch(function () { /* keep what was saved */ });
+  })();
+
   return { trackImage: trackImage, balance: balance, applyFlags: applyFlags, loadFlags: loadFlags, productsEnabled: productsEnabled };
 })();
