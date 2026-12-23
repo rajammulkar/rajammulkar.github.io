@@ -93,5 +93,19 @@ window.SiteUI = (function () {
 
   applyFlags(savedFlags());
 
+  // Phone menu: the Menu button shows or hides the links.
+  (function () {
+    const toggle = document.querySelector('.nav-toggle');
+    const header = document.querySelector('.nav');
+    if (!toggle || !header) return;
+    toggle.addEventListener('click', function () {
+      const open = header.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    Array.prototype.forEach.call(header.querySelectorAll('.nav-links a'), function (a) {
+      a.addEventListener('click', function () { header.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); });
+    });
+  })();
+
   return { trackImage: trackImage, balance: balance, applyFlags: applyFlags, loadFlags: loadFlags, productsEnabled: productsEnabled };
 })();

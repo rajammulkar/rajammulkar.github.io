@@ -647,3 +647,39 @@ img.about-photo { width: 100%; max-height: 520px; object-fit: cover; border-radi
 .nav nav a.nav-cta, .nav nav a.nav-cta[aria-current="page"] { background: var(--red); color: #fff; padding: 0.45rem 1.1rem; border-radius: 999px; font-weight: 600; }
 .nav nav a.nav-cta:hover { background: #b81f1f; color: #fff; }
 .nav nav { align-items: center; }
+
+/* Menu: four links and the Book a Class button. Extra links live in the footer. */
+.nav nav { align-items: center; gap: 1.75rem; flex-wrap: nowrap; }
+.nav-links { display: flex; align-items: center; gap: 1.75rem; flex-wrap: wrap; }
+.nav-toggle { display: none; font: inherit; font-weight: 600; font-size: 0.95rem; color: var(--ink); background: transparent; border: 1.5px solid var(--ink); border-radius: 999px; padding: 0.4rem 1rem; cursor: pointer; }
+.footer-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.4rem 1.5rem; margin-bottom: 0.75rem; }
+.footer-links a { color: var(--muted); text-decoration: none; font-weight: 500; }
+.footer-links a:hover { color: var(--red); }
+@media (max-width: 760px) {
+  .nav nav { flex-wrap: wrap; justify-content: flex-end; flex: 1; gap: 0.6rem; }
+  .nav-toggle { display: inline-block; order: 1; }
+  .nav-cta { order: 2; }
+  .nav-links { display: none; order: 3; flex-basis: 100%; flex-direction: column; align-items: flex-end; gap: 0.9rem; padding: 0.8rem 0.2rem 0.4rem; }
+  .nav.open .nav-links { display: flex; }
+}
+@media (max-width: 760px) {
+  .nav { padding: 0.7rem 0.9rem; gap: 0.5rem; flex-wrap: nowrap; }
+  .nav:has(.nav-links) { flex-wrap: wrap; }
+  .brand { font-size: 1.25rem; white-space: nowrap; }
+  .brand img { width: 28px; height: 28px; margin-right: 0.3rem; }
+  .nav nav { gap: 0.4rem; flex: 0 1 auto; margin-left: auto; }
+  .nav-toggle { font-size: 0.85rem; padding: 0.3rem 0.75rem; }
+  .nav nav a.nav-cta, .nav nav a.nav-cta[aria-current="page"] { font-size: 0.85rem; padding: 0.38rem 0.8rem; white-space: nowrap; }
+  .nav-links { order: 3; flex-basis: 100%; }
+}
+@media (max-width: 760px) {
+  .brand { font-size: 1.1rem; }
+  .brand img { width: 26px; height: 26px; }
+  .nav-toggle { font-size: 0.8rem; padding: 0.28rem 0.65rem; }
+  .nav nav a.nav-cta, .nav nav a.nav-cta[aria-current="page"] { font-size: 0.8rem; padding: 0.34rem 0.7rem; }
+}
+@media (max-width: 760px) {
+  .nav nav { display: contents; }
+  .nav .brand { margin-right: auto; }
+  .nav-toggle, .nav .nav-cta { align-self: center; }
+}

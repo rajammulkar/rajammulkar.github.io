@@ -31,13 +31,13 @@
   <header class="nav">
     <a class="brand" href="#top"><img src="icon.svg" alt="" width="44" height="44">Rajam Mulkar</a>
     <nav>
-      <a href="#practice">Practice</a>
-      <a href="about.html" data-feature="about" hidden>About</a>
-      <a href="#podcast">Podcast</a>
-      <a href="products.html" data-feature="products">Products</a>
-      <a href="#garfield">Garfield</a>
-      <a href="gallery.html">Gallery</a>
-      <a href="#connect">Connect</a>
+      <div class="nav-links" id="nav-links">
+        <a href="about.html" data-feature="about" hidden>About</a>
+        <a href="#podcast">Podcast</a>
+        <a href="products.html" data-feature="products">Products</a>
+        <a href="gallery.html">Gallery</a>
+      </div>
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
       <a class="nav-cta" href="book.html">Book a Class</a>
     </nav>
   </header>
@@ -157,6 +157,11 @@
   </main>
 
   <footer>
+    <nav class="footer-links" aria-label="More">
+      <a href="#practice">Practice</a>
+      <a href="#garfield">Garfield</a>
+      <a href="#connect">Connect</a>
+    </nav>
     <p>&copy; 2026 Rajam Mulkar</p>
   </footer>
 
