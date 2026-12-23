@@ -749,7 +749,7 @@ footer p { font-size: 0.8rem; color: #8f8983; }
 .pkg-sub { font-size: 0.88rem; color: var(--muted); }
 .pkg-valid { font-size: 0.82rem; color: var(--muted); margin-top: 0.25rem; padding-top: 0.4rem; border-top: 1px dashed #e3d9cc; }
 @media (max-width: 420px) { .pkg-tiles { grid-template-columns: 1fr; } }
-.pkg-how { margin-top: 3rem; max-width: 40rem; background: #fff; border: 1px solid #ece4d8; border-radius: 16px; padding: 1.25rem 1.5rem; }
+.pkg-how { margin-top: 3rem; background: #fff; border: 1px solid #ece4d8; border-radius: 16px; padding: 1.25rem 1.5rem; }
 .section .pkg-how h2 { font-size: clamp(1.2rem, 2.6vw, 1.5rem); margin-bottom: 0.5rem; }
 .pkg-how ol { padding-left: 1.2rem; line-height: 1.75; margin: 0 0 0.75rem; }
 .pkg-how a { color: var(--red); font-weight: 600; }
