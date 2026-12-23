@@ -114,7 +114,7 @@ window.SiteUI = (function () {
     const KEY = 'site-social-v1';
     const LINKS = [
       ['whatsapp_group_url', 'WhatsApp Group'],
-      ['whatsapp_community_url', 'WhatsApp Community'],
+      ['whatsapp_community_url', 'Sound Medicine Community'],
       ['instagram_url', 'Instagram'],
       ['youtube_url', 'YouTube'],
       ['podcast_url', 'Podcast']
