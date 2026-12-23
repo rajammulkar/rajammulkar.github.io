@@ -117,13 +117,14 @@ window.SiteUI = (function () {
       ['whatsapp_community_url', 'Sound Medicine WhatsApp Community'],
       ['instagram_url', 'Instagram'],
       ['youtube_url', 'YouTube'],
-      ['podcast_url', 'Podcast']
+      ['podcast_url', 'Podcast'],
+      ['kombucha_url', 'Fizzy Karma']
     ];
 
     function draw(site) {
       box.textContent = '';
       LINKS.forEach(function (pair) {
-        const url = site[pair[0]];
+        const url = site[pair[0]] || (pair[0] === 'kombucha_url' ? 'https://www.fizzykarmakombucha.com/' : '');
         if (!/^https:\/\//i.test(url || '')) return;
         const a = document.createElement('a');
         a.href = url;
