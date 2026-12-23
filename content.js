@@ -173,7 +173,7 @@
     if (window.SiteUI) window.SiteUI.applyFlags({ products: site.show_products ? site.show_products !== 'no' : undefined, about: !!site.about_text });
     ['headline', 'eyebrow', 'intro', 'banner_title', 'banner_subtitle',
       'podcast_text', 'kombucha_text', 'garfield_text',
-      'practice_title', 'moments_title', 'podcast_title', 'fizzy_karma_title', 'garfield_title', 'connect_title',
+      'locations_text', 'practice_title', 'moments_title', 'podcast_title', 'fizzy_karma_title', 'garfield_title', 'connect_title',
       'about_title', 'about_text', 'testimonials_title'].forEach(function (k) {
       if (site[k]) setText(k, site[k]);
     });

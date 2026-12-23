@@ -36,6 +36,7 @@
       document.querySelectorAll('[data-text="about_title"]').forEach(function (n) { n.textContent = site.about_title; });
     }
     document.querySelector('[data-text="about_text"]').textContent = site.about_text;
+    if (site.locations_text) document.querySelector('[data-text="locations_text"]').textContent = site.locations_text;
 
     const photoUrl = site.about_photo_url || site.rajam_photo_url || '';
     const holder = document.querySelector('[data-photo="rajam_photo"]');

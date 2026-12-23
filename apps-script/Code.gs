@@ -32,7 +32,7 @@ const PHONE_RE = /^[0-9+()\-.\s]{7,30}$/;
 const PUBLIC_TEXT_KEYS = [
   'headline', 'eyebrow', 'intro', 'banner_title', 'banner_subtitle',
   'podcast_text', 'kombucha_text', 'garfield_text',
-  'practice_title', 'moments_title', 'podcast_title', 'fizzy_karma_title', 'garfield_title', 'connect_title',
+  'locations_text', 'practice_title', 'moments_title', 'podcast_title', 'fizzy_karma_title', 'garfield_title', 'connect_title',
   'about_title', 'about_text', 'testimonials_title'
 ];
 const PUBLIC_URL_KEYS = [
