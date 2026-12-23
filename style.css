@@ -727,3 +727,24 @@ footer p { font-size: 0.8rem; color: #8f8983; }
 
 /* Beats ".section h2" so product subsection headings actually shrink */
 .section .product-section h2.product-section-title { font-size: clamp(1.15rem, 2.4vw, 1.4rem); }
+
+/* Class Packages page */
+.pkg-types { display: grid; gap: 2.25rem; }
+.pkg-type-title { font-size: clamp(1.4rem, 3vw, 1.9rem); margin: 0 0 0.9rem; text-align: left; }
+.section .pkg-type h2.pkg-type-title { font-size: clamp(1.4rem, 3vw, 1.9rem); }
+.pkg-locs { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; align-items: start; }
+.pkg-loc { background: #fff; border: 1px solid #e6e1d8; border-radius: 14px; padding: 1.1rem 1.25rem; }
+.pkg-loc h3 { margin: 0 0 0.6rem; font-size: 1.15rem; }
+.pkg-list { list-style: none; margin: 0; padding: 0; }
+.pkg-row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.65rem 0; border-top: 1px solid #eee8de; }
+.pkg-row:first-child { border-top: 0; }
+.pkg-main { display: grid; gap: 0.1rem; }
+.pkg-name { font-weight: 600; }
+.pkg-meta { color: var(--muted); font-size: 0.88rem; }
+.pkg-price { text-align: right; display: grid; gap: 0.1rem; white-space: nowrap; }
+.pkg-amount { font-weight: 600; }
+.pkg-save { color: var(--red); font-size: 0.85rem; font-weight: 600; }
+.pkg-how { margin-top: 2.5rem; max-width: 40rem; }
+.section .pkg-how h2 { font-size: clamp(1.2rem, 2.6vw, 1.5rem); }
+.pkg-how ol { padding-left: 1.2rem; line-height: 1.7; }
+.pkg-note { color: var(--muted); font-size: 0.95rem; }

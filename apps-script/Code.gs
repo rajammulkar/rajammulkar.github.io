@@ -12,6 +12,8 @@ const SITE_SHEET = 'Site';
 const PRACTICES_SHEET = 'Practices';
 const GALLERY_SHEET = 'Gallery';
 const EVENTS_SHEET = 'Events';
+const PACKAGES_SHEET = 'Packages';
+const MAX_PACKAGES = 200;
 const MAX_EVENTS = 12;
 const PRODUCTS_SHEET = 'Products';
 const ORDERS_SHEET = 'Orders';
@@ -56,7 +58,7 @@ function ss_() {
 function doGet(e) {
   try {
     const asked = e && e.parameter && e.parameter.part;
-    const part = ['content', 'classes', 'products', 'events', 'flags'].indexOf(asked) >= 0 ? asked : 'all';
+    const part = ['content', 'classes', 'products', 'events', 'flags', 'packages'].indexOf(asked) >= 0 ? asked : 'all';
     const key = 'resp-' + part;
     const cache = CacheService.getScriptCache();
 
@@ -75,6 +77,7 @@ function doGet(e) {
     if (part === 'products' || part === 'all') out.products = getProducts_();
     if (part === 'events' || part === 'all') out.events = getEvents_();
     if (part === 'flags' || part === 'all') out.flags = getFlags_();
+    if (part === 'packages' || part === 'all') out.packages = getPackages_();
 
     const text = JSON.stringify(out);
     try { cache.put(key, text, CACHE_SECONDS); } catch (err) { /* too large to cache: serve it anyway */ }
@@ -455,6 +458,76 @@ function getEvents_() {
 
   events.sort(function (a, b) { return a.date.localeCompare(b.date) || startMinutes_(a.time) - startMinutes_(b.time); });
   return events.slice(0, MAX_EVENTS);
+}
+
+// ---------- class packages ----------
+
+// Packages tab: Location | Number of Classes | Group Size | Class Type | Price | Currency | Discount | Valid number of Days | Active
+// Column order does not matter. Headers are matched by name, ignoring capitals and extra spaces.
+// A row is left off the public page (never guessed) when it has no location, class type, whole number of
+// classes, price, currency, group size, or validity. Group Size is a number, a number with a plus (5+), or - when it
+// does not apply. Valid number of Days is a whole number, or - when the package does not expire.
+// A repeat of the same Location + Number of Classes + Group Size + Class Type is left off.
+// Active set to no, n, false, 0, hide, hidden or off hides a row too.
+function getPackages_() {
+  const sheet = ss_().getSheetByName(PACKAGES_SHEET);
+  if (!sheet) return [];
+  const range = sheet.getDataRange();
+  const values = range.getValues();
+  const shown = range.getDisplayValues();
+  if (values.length < 2) return [];
+
+  const norm = function (h) { return String(h).trim().toLowerCase().replace(/\s+/g, ' '); };
+  const header = values[0].map(norm);
+  const col = function () {
+    for (let i = 0; i < arguments.length; i++) { const at = header.indexOf(arguments[i]); if (at >= 0) return at; }
+    return -1;
+  };
+  const c = {
+    location: col('location'),
+    classes: col('number of classes', 'classes'),
+    group: col('group size'),
+    type: col('class type', 'type'),
+    price: col('price'),
+    currency: col('currency'),
+    discount: col('discount'),
+    days: col('valid number of days', 'valid days'),
+    active: col('active', 'show')
+  };
+  if (c.location < 0 || c.classes < 0 || c.type < 0 || c.price < 0 || c.currency < 0 || c.group < 0 || c.days < 0) return [];
+
+  const out = [];
+  const seen = {};
+  for (let i = 1; i < values.length && out.length < MAX_PACKAGES; i++) {
+    const r = values[i];
+    const d = shown[i];
+    if (c.active >= 0 && isHidden_(r[c.active])) continue;
+
+    const location = String(d[c.location]).trim().slice(0, 120);
+    const type = String(d[c.type]).trim().slice(0, 80);
+    const currency = String(d[c.currency]).trim().slice(0, 12);
+    const group = String(d[c.group]).trim().replace(/\s+/g, '');
+    const classes = Number(r[c.classes]);
+    const priceMatch = String(r[c.price]).replace(/,/g, '').match(/^\s*(\d+(?:\.\d+)?)/);
+    const price = priceMatch ? Number(priceMatch[1]) : NaN;
+    const daysCell = String(d[c.days]).trim();
+    const days = /^-+$/.test(daysCell) ? '-' : (/^\d+$/.test(daysCell) ? Number(daysCell) : NaN);
+
+    if (!location || !type || !currency) continue;
+    if (!(classes >= 1 && classes <= 500 && classes === Math.floor(classes))) continue;
+    if (!(price >= 0) || price > 100000) continue;
+    if (!/^(-|\d{1,3}\+?)$/.test(group)) continue;
+    if (days !== '-' && !(days >= 1 && days <= 3650)) continue;
+
+    const key = [location, classes, group, type].join('|').toLowerCase();
+    if (seen[key]) continue;
+    seen[key] = true;
+
+    const discountText = c.discount >= 0 ? String(d[c.discount]).trim() : '';
+    const discount = /^\d{1,3}(\.\d{1,2})?%$/.test(discountText) ? discountText : '';
+    out.push({ location: location, classes: classes, group: group, type: type, price: price, currency: currency, discount: discount, days: days });
+  }
+  return out;
 }
 
 // ---------- weekly repeats ----------

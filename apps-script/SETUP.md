@@ -64,3 +64,17 @@ A class that meets every week needs one row, not one per week.
 - A link in the sheet must start with `https://` or it is ignored. A link that is blank stays hidden on the site.
 - After changing `Code.gs`, choose **Deploy > Manage deployments > Edit > New version**. The URL stays the same.
 - Visitors do not get a confirmation email. That would let strangers use the form to send email to any address.
+
+## Packages tab (class packages page)
+
+Add a tab named `Packages`. Row 1 holds these headers (order does not matter):
+`Location | Number of Classes | Group Size | Class Type | Price | Currency | Discount | Valid number of Days | Active`
+
+- **Group Size:** a number (1, 2), a number with a plus (5+), or `-` when it does not apply. Price is per person whenever a group size is set.
+- **Price:** a number such as `38`. Text after the number (for example `38/person`) is ignored.
+- **Discount:** a percentage such as `10%`. Leave blank for none.
+- **Valid number of Days:** a whole number, or `-` when the package does not expire.
+- **Active:** `no` hides a row without deleting it.
+- A row is left off the public page when it has no location, class type, whole number of classes, price, currency, group size, or validity. A repeat of the same Location + Number of Classes + Group Size + Class Type is also left off.
+- The page `packages.html` groups packages by class type, then by location, in the order the rows appear.
+- After changing `Code.gs`, redeploy (Deploy > Manage deployments > pencil > New version > Deploy).
