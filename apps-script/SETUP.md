@@ -65,9 +65,9 @@ A class that meets every week needs one row, not one per week.
 - After changing `Code.gs`, choose **Deploy > Manage deployments > Edit > New version**. The URL stays the same.
 - Visitors do not get a confirmation email. That would let strangers use the form to send email to any address.
 
-## Packages tab (class packages page)
+## Pricing tab (pricing page)
 
-Add a tab named `Packages`. Row 1 holds these headers (order does not matter):
+Add a tab named `Pricing`. Row 1 holds these headers (order does not matter):
 `Location | Number of Classes | Group Size | Class Type | Price | Currency | Discount | Valid number of Days | Active`
 
 - **Group Size:** a number (1, 2), a number with a plus (5+), or `-` when it does not apply. Price is per person whenever a group size is set.
