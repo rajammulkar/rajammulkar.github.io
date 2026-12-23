@@ -58,8 +58,9 @@
     // Types in the order they first appear, then locations in the order they first appear.
     const types = [], byType = {};
     list.forEach(function (p) {
-      if (!byType[p.type]) { byType[p.type] = { locs: [], by: {} }; types.push(p.type); }
+      if (!byType[p.type]) { byType[p.type] = { locs: [], by: {}, contacts: [] }; types.push(p.type); }
       const t = byType[p.type];
+      if (p.contact) { t.contacts.push(p); return; }
       if (!t.by[p.location]) { t.by[p.location] = []; t.locs.push(p.location); }
       t.by[p.location].push(p);
     });
@@ -104,6 +105,14 @@
         card.appendChild(tiles);
         grid.appendChild(card);
       });
+      byType[type].contacts.forEach(function (cp) {
+        const card = el('div', 'pkg-contact');
+        const text = el('div', 'pkg-contact-text');
+        text.appendChild(el('p', '', cp.description || ('Contact Rajam to arrange ' + cp.type + '.')));
+        card.appendChild(text);
+        card.appendChild(contactLinks(cp.type));
+        grid.appendChild(card);
+      });
       sec.appendChild(grid);
       box.appendChild(sec);
     });
@@ -111,20 +120,28 @@
     document.getElementById('pkg-how').hidden = false;
   }
 
-  // "Contact Rajam for private lessons": shows when a WhatsApp link or email is set in the Site tab.
-  function renderPrivate(site) {
-    site = site || {};
-    const wa = document.getElementById('pkg-private-wa');
-    const mail = document.getElementById('pkg-private-mail');
-    let any = false;
-    if (/^https:\/\/(wa\.me|api\.whatsapp\.com|www\.whatsapp\.com|whatsapp\.com)\//i.test(site.whatsapp_contact_url || '')) {
-      wa.href = site.whatsapp_contact_url; wa.hidden = false; any = true;
+  // Contact details come from the Site tab: whatsapp_contact_url and contact_email.
+  let contactInfo = {};
+
+  function contactLinks(title) {
+    const wrap = el('div', 'cta');
+    const wa = contactInfo.whatsapp_contact_url || '';
+    if (/^https:\/\/(wa\.me|api\.whatsapp\.com|www\.whatsapp\.com|whatsapp\.com)\//i.test(wa)) {
+      try {
+        const u = new URL(wa);
+        u.searchParams.set('text', 'Hi Rajam, I would like to know more about ' + title + '.');
+        const a = el('a', 'btn primary', 'Message Rajam on WhatsApp');
+        a.href = u.toString(); a.target = '_blank'; a.rel = 'noopener';
+        wrap.appendChild(a);
+      } catch (e) { /* ignore a bad link */ }
     }
-    if (/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(site.contact_email || '')) {
-      mail.href = 'mailto:' + site.contact_email + '?subject=' + encodeURIComponent('Private lessons'); mail.hidden = false; any = true;
+    const mail = contactInfo.contact_email || '';
+    if (/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(mail)) {
+      const a = el('a', 'btn', 'Email Rajam');
+      a.href = 'mailto:' + mail + '?subject=' + encodeURIComponent(title);
+      wrap.appendChild(a);
     }
-    if (site.private_lessons_text) document.getElementById('pkg-private-text').textContent = site.private_lessons_text;
-    document.getElementById('pkg-private').hidden = !any;
+    return wrap;
   }
 
   function showMessage(text) {
@@ -133,21 +150,24 @@
   }
 
   if (isLocal && location.search.includes('demo')) {
-    render(SAMPLE);
-    renderPrivate({ whatsapp_contact_url: 'https://wa.me/96800000000', contact_email: 'hello@example.com' });
+    contactInfo = { whatsapp_contact_url: 'https://wa.me/96800000000', contact_email: 'hello@example.com' };
+    render(SAMPLE.concat([
+      { contact: true, type: 'Private Yoga Instruction', location: '', description: '' },
+      { contact: true, type: 'Sound Healing', location: '', description: 'Sessions and masterclasses using sound and vibration.' }
+    ]));
     return;
   }
   if (API_URL.indexOf('PASTE_') === 0) {
     showMessage('Packages are not available right now. Please message Rajam for prices.');
     return;
   }
-  fetch(API_URL + '?part=content')
-    .then(function (r) { return r.json(); })
-    .then(function (d) { renderPrivate(d && d.site); })
-    .catch(function () {});
-  fetch(API_URL + '?part=packages')
-    .then(function (r) { return r.json(); })
-    .then(function (data) {
+  Promise.all([
+    fetch(API_URL + '?part=content').then(function (r) { return r.json(); }).catch(function () { return {}; }),
+    fetch(API_URL + '?part=packages').then(function (r) { return r.json(); })
+  ])
+    .then(function (res) {
+      contactInfo = (res[0] && res[0].site) || {};
+      const data = res[1];
       const list = (data && data.ok && Array.isArray(data.packages)) ? data.packages : [];
       if (!list.length) { showMessage('Packages are not available right now. Please message Rajam for prices.'); return; }
       render(list);

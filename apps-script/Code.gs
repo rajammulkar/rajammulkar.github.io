@@ -468,6 +468,7 @@ function getEvents_() {
 // classes, price, currency, group size, or validity. Group Size is a number, a number with a plus (5+), or - when it
 // does not apply. Valid number of Days is a whole number, or - when the package does not expire.
 // A repeat of the same Location + Number of Classes + Group Size + Class Type is left off.
+// A row with Price set to Contact (and a Class Type) becomes a contact card; Description is optional text for it.
 // Active set to no, n, false, 0, hide, hidden or off hides a row too.
 function getPackages_() {
   const sheet = ss_().getSheetByName(PACKAGES_SHEET);
@@ -492,6 +493,7 @@ function getPackages_() {
     currency: col('currency'),
     discount: col('discount'),
     days: col('valid number of days', 'valid days'),
+    description: col('description'),
     active: col('active', 'show')
   };
   if (c.location < 0 || c.classes < 0 || c.type < 0 || c.price < 0 || c.currency < 0 || c.group < 0 || c.days < 0) return [];
@@ -505,6 +507,22 @@ function getPackages_() {
 
     const location = String(d[c.location]).trim().slice(0, 120);
     const type = String(d[c.type]).trim().slice(0, 80);
+
+    // A row whose Price says Contact (or Enquire) becomes a "contact Rajam" card, not a priced package.
+    if (/^(contact|enquire|enquiry)\b/i.test(String(d[c.price]).trim())) {
+      if (!type) continue;
+      const ckey = 'contact|' + type.toLowerCase();
+      if (seen[ckey]) continue;
+      seen[ckey] = true;
+      out.push({
+        contact: true,
+        type: type,
+        location: /^-+$/.test(location) ? '' : location,
+        description: c.description >= 0 ? String(d[c.description]).trim().slice(0, 400) : ''
+      });
+      continue;
+    }
+
     const currency = String(d[c.currency]).trim().slice(0, 12);
     const group = String(d[c.group]).trim().replace(/\s+/g, '');
     const classes = Number(r[c.classes]);
