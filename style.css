@@ -634,3 +634,7 @@ img.about-photo { width: 100%; max-height: 520px; object-fit: cover; border-radi
 .hero.hero-split { padding-top: 3.5rem; padding-bottom: 1.5rem; }
 .hero-wrap + #practice { padding-top: 1.5rem; }
 @media (max-width: 760px) { .hero.hero-split { padding: 2.5rem 1.25rem 1rem; } }
+
+/* Same gap above Moments as above Practice (about 3rem between the content before it and its heading) */
+#practice { padding-bottom: 1.5rem; }
+#moments { padding-top: 1.5rem; }
