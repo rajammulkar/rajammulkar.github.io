@@ -718,3 +718,9 @@ footer p { font-size: 0.8rem; color: #8f8983; }
 
 /* Smaller product subsection headings */
 .product-section-title { font-size: clamp(1.15rem, 2.4vw, 1.4rem); }
+
+/* Smaller type on the Book a Class page */
+#events-section h2, #schedule-section .schedule-title, #form-section h2 { font-size: clamp(1.2rem, 2.6vw, 1.5rem); }
+.week-nav h2 { font-size: clamp(1.05rem, 2.4vw, 1.3rem); }
+.day-title { font-size: 1.05rem; }
+.event-title { font-size: 1rem; }
