@@ -166,10 +166,6 @@
     }
     show('testimonials', !!(list && list.children.length));
 
-    const where = !!(site.visit_text || site.map_url);
-    show('visit-where', where);
-    show('visit-expect', !!site.expect_text);
-    show('visit', where || !!site.expect_text);
   }
 
   function apply(data) {
@@ -178,11 +174,11 @@
     ['headline', 'eyebrow', 'intro', 'banner_title', 'banner_subtitle',
       'podcast_text', 'kombucha_text', 'garfield_text',
       'practice_title', 'moments_title', 'podcast_title', 'fizzy_karma_title', 'garfield_title', 'connect_title',
-      'about_title', 'about_text', 'testimonials_title', 'visit_title', 'visit_text', 'expect_text'].forEach(function (k) {
+      'about_title', 'about_text', 'testimonials_title'].forEach(function (k) {
       if (site[k]) setText(k, site[k]);
     });
     ['podcast_url', 'youtube_url', 'instagram_url', 'kombucha_url', 'garfield_instagram_url',
-      'whatsapp_group_url', 'whatsapp_community_url', 'map_url'].forEach(function (k) {
+      'whatsapp_group_url', 'whatsapp_community_url'].forEach(function (k) {
       if (site[k]) setLinks(k, site[k]);
     });
     document.querySelectorAll('[data-href="contact_email"]').forEach(function (a) {

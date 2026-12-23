@@ -33,10 +33,10 @@ const PUBLIC_TEXT_KEYS = [
   'headline', 'eyebrow', 'intro', 'banner_title', 'banner_subtitle',
   'podcast_text', 'kombucha_text', 'garfield_text',
   'practice_title', 'moments_title', 'podcast_title', 'fizzy_karma_title', 'garfield_title', 'connect_title',
-  'about_title', 'about_text', 'testimonials_title', 'visit_title', 'visit_text', 'expect_text'
+  'about_title', 'about_text', 'testimonials_title'
 ];
 const PUBLIC_URL_KEYS = [
-  'podcast_url', 'youtube_url', 'instagram_url', 'kombucha_url', 'garfield_instagram_url', 'map_url'
+  'podcast_url', 'youtube_url', 'instagram_url', 'kombucha_url', 'garfield_instagram_url'
 ];
 // WhatsApp invite links. Only links on WhatsApp's own addresses are accepted.
 const WHATSAPP_URL_KEYS = ['whatsapp_group_url', 'whatsapp_community_url'];

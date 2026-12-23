@@ -572,9 +572,6 @@ img.is-broken { color: transparent; background: #e4dfd9 url(icon.svg) center / 3
 .testimonials .testimonial { margin: 0; background: #fff; border: 1px solid #e6e1d8; border-radius: 14px; padding: 1.4rem 1.5rem; flex: 0 0 calc((100% - (var(--cols, 3) - 1) * 1.25rem) / var(--cols, 3)); box-sizing: border-box; }
 .testimonial blockquote { margin: 0 0 0.8rem; font-family: 'Fraunces', serif; font-size: 1.15rem; line-height: 1.5; white-space: pre-line; }
 .testimonial figcaption { color: var(--red); font-weight: 600; font-size: 0.95rem; }
-.visit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 2rem; }
-.visit-grid h3 { margin: 0 0 0.5rem; }
-.visit-grid .btn { margin-top: 0.8rem; }
 .product-section .testimonials { margin-top: 1.5rem; justify-content: flex-start; }
 .product-section .testimonials .testimonial { flex: 1 1 260px; max-width: 26rem; }
 
