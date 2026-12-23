@@ -35,13 +35,13 @@ const PUBLIC_TEXT_KEYS = [
   'headline', 'eyebrow', 'intro', 'banner_title', 'banner_subtitle',
   'podcast_text', 'kombucha_text', 'garfield_text',
   'locations_text', 'practice_title', 'moments_title', 'podcast_title', 'fizzy_karma_title', 'garfield_title', 'connect_title',
-  'about_title', 'about_text', 'testimonials_title'
+  'about_title', 'about_text', 'testimonials_title', 'private_lessons_text'
 ];
 const PUBLIC_URL_KEYS = [
   'podcast_url', 'youtube_url', 'instagram_url', 'kombucha_url', 'garfield_instagram_url'
 ];
 // WhatsApp invite links. Only links on WhatsApp's own addresses are accepted.
-const WHATSAPP_URL_KEYS = ['whatsapp_group_url', 'whatsapp_community_url'];
+const WHATSAPP_URL_KEYS = ['whatsapp_group_url', 'whatsapp_community_url', 'whatsapp_contact_url'];
 const WHATSAPP_URL_RE = /^https:\/\/(chat\.whatsapp\.com|whatsapp\.com|www\.whatsapp\.com|wa\.me)\/[^\s<>"']+$/i;
 const PHOTO_KEYS = ['rajam_photo', 'about_photo', 'garfield_photo', 'kombucha_photo', 'kombucha_photo_2', 'kombucha_photo_3', 'kombucha_photo_4', 'fizzy_karma_logo'];
 // Picture width in pixels for each spot, about twice its size on screen so it stays sharp on phones.

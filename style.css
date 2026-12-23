@@ -754,3 +754,10 @@ footer p { font-size: 0.8rem; color: #8f8983; }
 .pkg-how ol { padding-left: 1.2rem; line-height: 1.75; margin: 0 0 0.75rem; }
 .pkg-how a { color: var(--red); font-weight: 600; }
 .pkg-note { color: var(--muted); font-size: 0.92rem; margin: 0; }
+
+/* Private lessons card on the Pricing page */
+.pkg-private { margin-top: 3rem; background: #fff5f3; border: 1px solid #f0b9b3; border-radius: 16px; padding: 1.25rem 1.5rem; display: grid; gap: 0.5rem; justify-items: start; }
+.section .pkg-private h2 { font-size: clamp(1.2rem, 2.6vw, 1.5rem); margin: 0; }
+.pkg-private p { margin: 0; color: var(--muted); max-width: 44rem; }
+.pkg-private .cta { justify-content: flex-start; margin-top: 0.5rem; }
+.pkg-private + .pkg-how { margin-top: 1.5rem; }

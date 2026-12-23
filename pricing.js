@@ -111,6 +111,22 @@
     document.getElementById('pkg-how').hidden = false;
   }
 
+  // "Contact Rajam for private lessons": shows when a WhatsApp link or email is set in the Site tab.
+  function renderPrivate(site) {
+    site = site || {};
+    const wa = document.getElementById('pkg-private-wa');
+    const mail = document.getElementById('pkg-private-mail');
+    let any = false;
+    if (/^https:\/\/(wa\.me|api\.whatsapp\.com|www\.whatsapp\.com|whatsapp\.com)\//i.test(site.whatsapp_contact_url || '')) {
+      wa.href = site.whatsapp_contact_url; wa.hidden = false; any = true;
+    }
+    if (/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(site.contact_email || '')) {
+      mail.href = 'mailto:' + site.contact_email + '?subject=' + encodeURIComponent('Private lessons'); mail.hidden = false; any = true;
+    }
+    if (site.private_lessons_text) document.getElementById('pkg-private-text').textContent = site.private_lessons_text;
+    document.getElementById('pkg-private').hidden = !any;
+  }
+
   function showMessage(text) {
     status.hidden = false;
     status.textContent = text;
@@ -118,12 +134,17 @@
 
   if (isLocal && location.search.includes('demo')) {
     render(SAMPLE);
+    renderPrivate({ whatsapp_contact_url: 'https://wa.me/96800000000', contact_email: 'hello@example.com' });
     return;
   }
   if (API_URL.indexOf('PASTE_') === 0) {
     showMessage('Packages are not available right now. Please message Rajam for prices.');
     return;
   }
+  fetch(API_URL + '?part=content')
+    .then(function (r) { return r.json(); })
+    .then(function (d) { renderPrivate(d && d.site); })
+    .catch(function () {});
   fetch(API_URL + '?part=packages')
     .then(function (r) { return r.json(); })
     .then(function (data) {
