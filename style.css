@@ -724,3 +724,6 @@ footer p { font-size: 0.8rem; color: #8f8983; }
 .week-nav h2 { font-size: clamp(1.05rem, 2.4vw, 1.3rem); }
 .day-title { font-size: 1.05rem; }
 .event-title { font-size: 1rem; }
+
+/* Beats ".section h2" so product subsection headings actually shrink */
+.section .product-section h2.product-section-title { font-size: clamp(1.15rem, 2.4vw, 1.4rem); }
