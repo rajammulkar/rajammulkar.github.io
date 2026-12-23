@@ -639,6 +639,9 @@ img.about-photo { width: 100%; max-height: 520px; object-fit: cover; border-radi
 #practice { padding-bottom: 1.5rem; }
 #moments { padding-top: 1.5rem; }
 
-/* Products page: everything centered under the page title */
+/* Products page: headings and cards left aligned, four cards per row so every row fills the width */
 .product-section-title { text-align: left; }
-.products.balanced, .products.balanced:has(> .card:only-child) { justify-content: center; }
+.products.balanced, .products.balanced:has(> .card:only-child) { justify-content: flex-start; }
+.products.balanced .card { max-width: none; flex: 0 0 calc((100% - 3 * 1.25rem) / 4) !important; }
+@media (max-width: 900px) { .products.balanced .card { flex: 0 0 calc((100% - 2 * 1.25rem) / 3) !important; } }
+@media (max-width: 640px) { .products.balanced .card { flex: 0 0 calc((100% - 1.25rem) / 2) !important; } }
