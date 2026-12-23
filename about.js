@@ -10,6 +10,25 @@
     empty.hidden = false;
   }
 
+  // The same social and WhatsApp buttons as the home page. A button shows only when its link is set in the sheet.
+  function renderConnect(site) {
+    let any = false;
+    document.querySelectorAll('#about-connect [data-href]').forEach(function (a) {
+      const key = a.getAttribute('data-href');
+      const value = site[key];
+      if (key === 'contact_email') {
+        if (value) { a.href = 'mailto:' + value; a.hidden = false; any = true; }
+      } else if (/^https:\/\//i.test(value || '')) {
+        a.href = value;
+        a.hidden = false;
+        any = true;
+      }
+    });
+    const title = document.querySelector('#about-connect [data-text="connect_title"]');
+    if (title && site.connect_title) title.textContent = site.connect_title;
+    document.getElementById('about-connect').hidden = !any;
+  }
+
   function render(site) {
     if (window.SiteUI) SiteUI.applyFlags({ products: site.show_products ? site.show_products !== 'no' : undefined, about: !!site.about_text });
     if (!site.about_text) { showEmpty(); return; }
@@ -33,6 +52,7 @@
       holder.remove();
     }
     body.hidden = false;
+    renderConnect(site);
   }
 
   if (!API_URL || API_URL.indexOf('PASTE_') === 0) { showEmpty(); return; }

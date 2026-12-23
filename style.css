@@ -683,3 +683,6 @@ img.about-photo { width: 100%; max-height: 520px; object-fit: cover; border-radi
   .nav .brand { margin-right: auto; }
   .nav-toggle, .nav .nav-cta { align-self: center; }
 }
+
+.about-connect { margin-top: 3rem; text-align: center; }
+.about-connect h2 { margin-bottom: 1rem; }
