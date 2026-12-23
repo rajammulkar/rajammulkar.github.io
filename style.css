@@ -548,9 +548,9 @@ img.is-broken { color: transparent; background: #e4dfd9 url(icon.svg) center / 3
 
 /* The Fizzy Karma logo frame: white, with the logo centered and as large as it fits */
 .split .photo.brand.has-logo img.brand-logo { max-width: 86%; max-height: 90%; }
-#events-section { max-width: 84rem; padding-bottom: 1rem; }
+#events-section { max-width: 62rem; padding-bottom: 1rem; }
 .event-row { padding: 1.3rem 1.5rem; }
-#schedule-section { max-width: 84rem; }
+#schedule-section { max-width: 62rem; }
 .size-select { font: inherit; padding: 0.45rem 0.7rem; border: 1px solid #cfc8bd; border-radius: 8px; background: #fff; margin: 0.2rem 0 0.4rem; max-width: 100%; }
 .size-label { color: #555; font-weight: 600; margin: 0 0 0.3rem; }
 .hero.compact { padding-bottom: 2rem; }
