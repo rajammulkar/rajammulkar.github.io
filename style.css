@@ -645,3 +645,8 @@ img.about-photo { width: 100%; max-height: 520px; object-fit: cover; border-radi
 .products.balanced .card { max-width: none; flex: 0 0 calc((100% - 3 * 1.25rem) / 4) !important; }
 @media (max-width: 900px) { .products.balanced .card { flex: 0 0 calc((100% - 2 * 1.25rem) / 3) !important; } }
 @media (max-width: 640px) { .products.balanced .card { flex: 0 0 calc((100% - 1.25rem) / 2) !important; } }
+
+/* Book a Class stands out in the menu as the main action */
+.nav nav a.nav-cta, .nav nav a.nav-cta[aria-current="page"] { background: var(--red); color: #fff; padding: 0.45rem 1.1rem; border-radius: 999px; font-weight: 600; }
+.nav nav a.nav-cta:hover { background: #b81f1f; color: #fff; }
+.nav nav { align-items: center; }
