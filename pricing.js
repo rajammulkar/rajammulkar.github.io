@@ -69,28 +69,39 @@
       sec.appendChild(el('h2', 'pkg-type-title', type));
       const grid = el('div', 'pkg-locs');
       byType[type].locs.forEach(function (loc) {
+        const items = byType[type].by[loc];
         const card = el('div', 'pkg-loc');
         card.appendChild(el('h3', '', loc));
-        const ul = el('ul', 'pkg-list');
-        byType[type].by[loc].forEach(function (p) {
-          const li = el('li', 'pkg-row');
-          const left = el('div', 'pkg-main');
-          const group = groupLabel(p.group);
-          let title = p.classes + (p.classes === 1 ? ' class' : ' classes');
-          if (group) title += ' \u00B7 ' + group;
-          left.appendChild(el('span', 'pkg-name', title));
-          const meta = [validity(p)].filter(Boolean).join(' \u00B7 ');
-          if (meta) left.appendChild(el('span', 'pkg-meta', meta));
-          const right = el('div', 'pkg-price');
-          const per = p.group && p.group !== '-' ? ' per person' : '';
-          right.appendChild(el('span', 'pkg-amount', money(p.price) + ' ' + p.currency + per));
-          const save = pct(p.discount);
-          if (save) right.appendChild(el('span', 'pkg-save', save));
-          li.appendChild(left);
-          li.appendChild(right);
-          ul.appendChild(li);
+
+        // The package with the biggest discount at a location, when there are choices, is the best value.
+        let bestAt = -1, best = 0;
+        items.forEach(function (p, i) {
+          const d = parseFloat(String(p.discount || '').replace('%', '')) || 0;
+          if (d > best) { best = d; bestAt = i; }
         });
-        card.appendChild(ul);
+
+        const tiles = el('div', 'pkg-tiles');
+        items.forEach(function (p, i) {
+          const tile = el('div', 'pkg-tile' + (i === bestAt && items.length > 1 ? ' best' : ''));
+          const group = groupLabel(p.group);
+          const head = el('div', 'pkg-tile-head');
+          head.appendChild(el('span', 'pkg-count', p.classes + (p.classes === 1 ? ' class' : ' classes')));
+          const save = pct(p.discount);
+          if (save) head.appendChild(el('span', 'pkg-badge', i === bestAt && items.length > 1 ? 'Best value \u00B7 ' + save : save));
+          tile.appendChild(head);
+
+          const price = el('div', 'pkg-amount');
+          price.appendChild(el('span', 'pkg-num', money(p.price)));
+          price.appendChild(el('span', 'pkg-cur', ' ' + p.currency));
+          tile.appendChild(price);
+
+          if (group) tile.appendChild(el('div', 'pkg-sub', 'per person \u00B7 ' + (p.group === '1' ? 'individual' : 'group of ' + p.group)));
+          else if (p.classes > 1) tile.appendChild(el('div', 'pkg-sub', money(Math.round(p.price / p.classes * 100) / 100) + ' ' + p.currency + ' per class'));
+          const v = validity(p);
+          if (v) tile.appendChild(el('div', 'pkg-valid', v));
+          tiles.appendChild(tile);
+        });
+        card.appendChild(tiles);
         grid.appendChild(card);
       });
       sec.appendChild(grid);
