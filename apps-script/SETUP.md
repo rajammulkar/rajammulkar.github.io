@@ -49,20 +49,6 @@ The **Events** tab feeds the "Special Events" section above the weekly classes. 
 - **Photo** is a Drive share link ("Anyone with the link can view"), or any `https://` link straight to a picture. **Link** is an optional `https://` page; it shows a "Learn more" button.
 - **Show** set to `no` hides a row. Past events disappear on their own. If nothing is upcoming, the section is hidden. The site shows up to 12 events, soonest first.
 
-## Class passes (private tracker, Rajam approves each email)
-
-The `Passes` tab tracks each customer's pass. It is never shown on the website.
-
-Row 1 headers: `Name | Email | Start Date | Classes | Send Renewal | Used | Left | Weeks Under 2 | Expires | Status | Renewal Sent`
-
-- **Rajam fills in** `Name`, `Email` (the same email the customer books with), `Start Date` (such as `2027-01-04`), and `Classes` (blank means 8). One row per pass. Make the `Send Renewal` column checkboxes (select it, then Insert > Checkbox).
-- A pass **expires 30 days after the start date**. A pass starting January 4, 2027 expires February 3, 2027. Using up the classes early does not end the pass.
-- **The sheet fills in** `Used` (classes booked between the start date and the expiry, counted from the `Bookings` tab by email), `Left`, `Weeks Under 2` (finished 7 day blocks, out of the first four, with fewer than 2 classes), `Expires`, `Status` (green `Active`, yellow `Ending soon` with 3 days or less left, red `Expired`), and `Renewal Sent` (the date).
-- **Rajam approves every email.** She ticks `Send Renewal` on the customers she wants to email, then chooses **Passes > Email ticked renewals** in the sheet menu (reload the sheet once to see the menu). She sees the list and must click Yes. Only passes that are `Ending soon` or `Expired` are emailed. `Renewal Sent` records the date and the tick clears. Nothing is ever sent automatically.
-- **Emails come from the Google account of the person who clicks the menu item**, so Rajam should do it while signed in to her own account. The first time, Google asks her to allow sending email.
-- For a renewal, add a new row with the new start date.
-- Used counts classes booked, not classes attended. Emails only go to addresses typed in the `Passes` tab.
-
 ## Weekly classes
 
 A class that meets every week needs one row, not one per week.
