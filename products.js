@@ -66,7 +66,9 @@ function render() {
       const quotes = name ? testimonials.filter(function (t) {
         const a = String(t.section || '').trim().toLowerCase();
         const b = name.toLowerCase();
-        return !!a && (a === b || b.indexOf(a) >= 0 || a.indexOf(b) >= 0);
+        // "yoga" and "home" are the home page's own testimonials, so they never appear under a product section.
+        if (!a || a === 'yoga' || a === 'home') return false;
+        return a === b || b.indexOf(a) >= 0 || a.indexOf(b) >= 0;
       }).slice(0, 6) : [];
       if (quotes.length) {
         const row = el('div', 'testimonials');
