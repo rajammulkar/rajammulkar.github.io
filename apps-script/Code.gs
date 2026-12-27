@@ -283,7 +283,7 @@ function readTestimonials_() {
 
   const items = [];
   rows.slice(1).forEach(function (r, i) {
-    const quote = String(r[col('quote')] || '').trim().slice(0, 500);
+    const quote = String(r[col('quote')] || '').trim().slice(0, 3000);
     if (!quote) return;
     if (col('show') >= 0 && isHidden_(r[col('show')])) return;
     const order = col('order') >= 0 ? parseFloat(r[col('order')]) : NaN;

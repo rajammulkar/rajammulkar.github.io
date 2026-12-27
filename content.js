@@ -161,6 +161,7 @@
           fig.appendChild(c);
         }
         list.appendChild(fig);
+        if (window.SiteUI) window.SiteUI.readMore(fig, t.quote, t.name);
       });
       if (window.SiteUI) window.SiteUI.balance(list, { minCard: 260, maxCols: 3, gap: 20, mode: 'cards' });
     }

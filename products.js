@@ -75,6 +75,7 @@ function render() {
           fig.appendChild(el('blockquote', '', t.quote));
           if (t.name) fig.appendChild(el('figcaption', '', t.name));
           row.appendChild(fig);
+          if (window.SiteUI) window.SiteUI.readMore(fig, t.quote, t.name);
         });
         wrap.appendChild(row);
       }

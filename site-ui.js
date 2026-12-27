@@ -156,5 +156,46 @@ window.SiteUI = (function () {
     }).catch(function () { /* keep what was saved */ });
   })();
 
-  return { trackImage: trackImage, balance: balance, applyFlags: applyFlags, loadFlags: loadFlags, productsEnabled: productsEnabled };
+  // Long testimonials: the card shows a few lines, and a "Read more" button opens the whole quote.
+  // Text is always inserted with textContent. The button appears only when the text is actually cut off.
+  let quoteDialog = null;
+  function openQuote(text, name) {
+    if (!quoteDialog) {
+      quoteDialog = document.createElement('dialog');
+      quoteDialog.className = 'quote-dialog';
+      quoteDialog.setAttribute('aria-label', 'Testimonial');
+      const body = document.createElement('blockquote');
+      const who = document.createElement('p');
+      who.className = 'quote-dialog-name';
+      const close = document.createElement('button');
+      close.type = 'button';
+      close.className = 'quote-dialog-close';
+      close.textContent = 'Close';
+      close.addEventListener('click', function () { quoteDialog.close(); });
+      quoteDialog.addEventListener('click', function (e) { if (e.target === quoteDialog) quoteDialog.close(); });
+      quoteDialog.appendChild(body); quoteDialog.appendChild(who); quoteDialog.appendChild(close);
+      document.body.appendChild(quoteDialog);
+    }
+    quoteDialog.querySelector('blockquote').textContent = text;
+    quoteDialog.querySelector('.quote-dialog-name').textContent = name ? '\u2014 ' + name : '';
+    if (typeof quoteDialog.showModal === 'function') quoteDialog.showModal();
+  }
+  function readMore(figure, text, name) {
+    const check = function () {
+      const q = figure.querySelector('blockquote');
+      if (!q || figure.querySelector('.read-more')) return;
+      if (q.scrollHeight <= q.clientHeight + 1) return;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'read-more';
+      b.textContent = 'Read more';
+      b.addEventListener('click', function () { openQuote(text, name); });
+      q.insertAdjacentElement('afterend', b);
+    };
+    requestAnimationFrame(check);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(check);
+    window.addEventListener('load', check);
+  }
+
+  return { readMore: readMore, trackImage: trackImage, balance: balance, applyFlags: applyFlags, loadFlags: loadFlags, productsEnabled: productsEnabled };
 })();
