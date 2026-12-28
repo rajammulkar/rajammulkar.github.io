@@ -673,6 +673,12 @@ function getProducts_() {
   });
 }
 
+// The first number in a price such as "$6", "6.50 rials" or "OMR 1,200". Returns null when there is none.
+function priceNumber_(text) {
+  const m = String(text || '').replace(/,/g, '').match(/\d+(\.\d+)?/);
+  return m ? parseFloat(m[0]) : null;
+}
+
 // Validate an order, lower the stock, save it, and email the notification address.
 // Called from doPost while the script lock is held.
 function handleOrder_(data) {
@@ -731,10 +737,14 @@ function handleOrder_(data) {
     products.sheet.getRange(l.prod.row, products.stockCol + 1).setValue(l.prod.stock - l.qty);
   });
 
+  // Columns A to I as before. J is the price shown on the page for one item (copied from the Products tab, never from the
+  // browser) and K is that price times the quantity, when the price has a number in it.
   const newRows = lines.map(function (l) {
-    return [now, ref, safeCell_(l.prod.name), l.qty, safeCell_(name), safeCell_(email), safeCell_(phone), safeCell_(notes), 'New'];
+    const unit = priceNumber_(l.prod.price);
+    return [now, ref, safeCell_(l.prod.name), l.qty, safeCell_(name), safeCell_(email), safeCell_(phone), safeCell_(notes), 'New',
+      safeCell_(l.prod.price), unit === null ? '' : Math.round(unit * l.qty * 100) / 100];
   });
-  ordersSheet.getRange(ordersSheet.getLastRow() + 1, 1, newRows.length, 9).setValues(newRows);
+  ordersSheet.getRange(ordersSheet.getLastRow() + 1, 1, newRows.length, 11).setValues(newRows);
 
   // The order is already saved. The email is skipped if notification_email is not set.
   const to = notificationEmail_();
